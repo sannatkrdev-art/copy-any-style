@@ -142,7 +142,7 @@ When a call fails, inspect the real API (`dir(x)`, `bpy.types.X.bl_rna.propertie
 
 Renders that share the machine slow each other (5 s/frame alone became 6.5) and share memory. `film.sh` takes a lock
 folder before every render and frees it after, also on failure. If anything else on the machine renders, point
-everything at the SAME lock with `ANIMSTYLE_LOCK=<folder>`; two tools with two lock paths do not exclude each other.
+everything at the SAME lock with `COPYSTYLE_LOCK=<folder>`; two tools with two lock paths do not exclude each other.
 Never hold the lock while you edit. Do not start a second render in parallel or in a subagent.
 
 ## Self-check before you say a film is done

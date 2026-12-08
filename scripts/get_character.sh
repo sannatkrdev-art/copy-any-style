@@ -78,11 +78,11 @@ cat > "$DEST/SOURCE.md" <<SRC
 # Source
 
 Microsoft Rocketbox avatar library, https://github.com/microsoft/Microsoft-Rocketbox (branch master),
-MIT licence (see LICENSE.md in this folder). Avatar: Male_Adult_01. Downloaded by animstyle get_character.sh.
+MIT licence (see LICENSE.md in this folder). Avatar: Male_Adult_01. Downloaded by copy-any-style get_character.sh.
 
 $(echo "$LIST" | awk -F'|' -v b="$BASE" '{printf "- %s bytes, %s/%s\n", $1, b, $2}')
 SRC
 
 if [ $FAIL = 1 ]; then echo; echo "Some files are missing. Run the script again." >&2; exit 1; fi
 echo
-echo "Done. Use it with: ANIMSTYLE_CHARACTER=\"$DEST\" (the route-1 recipes also read CINE3D_CHARACTER)"
+echo "Done. Use it with: COPYSTYLE_CHARACTER=\"$DEST\" (the route-1 recipes also read CINE3D_CHARACTER)"

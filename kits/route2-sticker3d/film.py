@@ -8,7 +8,7 @@ are flat: an unshaded white disc head with an ink outline and an ink face that a
 simple rounded body. The full worked example of this look (grass, well, hut, bucket, acting) is
 recipes/sticker-folk.py; this file is the short, profile-driven starting point.
 
-How the profile drives it (profile.json next to this file or $ANIMSTYLE_PROFILE):
+How the profile drives it (profile.json next to this file or $COPYSTYLE_PROFILE):
   build.palette   ground / props / clothes take palette colours (the sky stays a lit gradient: AgX needs light,
                   not flat hex, so check the colour of stills with scripts/still_stats.py, then tune EXPO)
   build.shots     shot lengths; build.camera: whip tau, move kinds, measured shake as rotation jitter
@@ -18,7 +18,7 @@ env: PCT, SAMPLES (Cycles, default 16), EXPO (default 0.3), SUN (default 9), MB=
 import bpy, bmesh, os, sys, math
 from mathutils import Vector
 HERE = os.path.dirname(os.path.abspath(__file__))
-for p in (HERE, os.path.join(HERE, "..", "common"), os.path.join(os.environ.get("ANIMSTYLE_HOME", ""), "kits", "common")):
+for p in (HERE, os.path.join(HERE, "..", "common"), os.path.join(os.environ.get("COPYSTYLE_HOME", ""), "kits", "common")):
     if os.path.exists(os.path.join(p, "animstyle_bpy.py")):
         sys.path.insert(0, p); break
 import animstyle_bpy as A

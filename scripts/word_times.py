@@ -3,7 +3,7 @@
 
   word_times.py voice.wav [--script script.txt] [--out voice/timing.json]
 
-Uses faster-whisper with a model that is already on disk (ANIMSTYLE_WHISPER, default "small"); it never downloads
+Uses faster-whisper with a model that is already on disk (COPYSTYLE_WHISPER, default "small"); it never downloads
 one by itself. With --script, each line of the script becomes one "line" in the output (words are matched in
 order), so a film can cut on line starts. Output: {"duration": s, "lines": [{"text", "start", "words": [{"w",
 "start", "end"}]}]}. If your voice tool already gives word times (ElevenLabs alignment, for example), write them

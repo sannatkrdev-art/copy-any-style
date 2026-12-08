@@ -7,7 +7,7 @@ Why Blender for flat work: the same shot table, camera language, render wrapper,
 the 3D routes; emission-only shapes under the Standard view transform come out as the exact hex colours; glow,
 blur and a little 3D tilt are free. A browser/SVG tool would be lighter, but would be a second pipeline to keep.
 
-How the profile drives it (profile.json next to this file or $ANIMSTYLE_PROFILE):
+How the profile drives it (profile.json next to this file or $COPYSTYLE_PROFILE):
   build.palette        background gradient = darkest colour -> second colour, shapes take the rest in order
   build.shots          shot lengths when SHOTS gives none (p10 / median / p90)
   build.camera         whip tau from front_share, locked / whip / steady per shot from the measured shares,
@@ -19,7 +19,7 @@ env: PCT (resolution %), SAMPLES (EEVEE, default 16), MB=0, NOSHAKE=1, GLOW (blo
 import bpy, os, sys, math
 from mathutils import Vector
 HERE = os.path.dirname(os.path.abspath(__file__))
-for p in (HERE, os.path.join(HERE, "..", "common"), os.path.join(os.environ.get("ANIMSTYLE_HOME", ""), "kits", "common")):
+for p in (HERE, os.path.join(HERE, "..", "common"), os.path.join(os.environ.get("COPYSTYLE_HOME", ""), "kits", "common")):
     if os.path.exists(os.path.join(p, "animstyle_bpy.py")):
         sys.path.insert(0, p); break
 import animstyle_bpy as A

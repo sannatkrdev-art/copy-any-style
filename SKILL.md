@@ -1,9 +1,9 @@
 ---
-name: animstyle
-description: Study the style of any animation channel or reference videos, write a measured style profile, build a new original film on a new topic in that style from code (Blender), then measure the new film against the profile and report honestly how close it got. Use when the user says "reverse engineer this animation style", "make a video in the style of X channel", "study these reference videos and make one like it", "analyse this animation style", "copy the look of this channel" (it makes an original film in the style, never a copy), "Zack D Films style", "clips style", "history style video", or gives a folder of frames or videos of an animation and asks for something like it.
+name: copy-any-style
+description: Study the style of any animation channel or reference videos, write a measured style profile, build a new original film on a new topic in that style from code (Blender), then measure the new film against the profile and report honestly how close it got. Use when the user says "reverse engineer this animation style", "make a video in the style of X channel", "study these reference videos and make one like it", "analyse this animation style", "copy the look of this channel" (it makes an original film in the style, never a copy), "copy this style", "copy any style", "Zack D Films style", "clips style", "history style video", "Kurzgesagt style", or gives a folder of frames or videos of an animation and asks for something like it.
 ---
 
-# animstyle
+# copy-any-style
 
 You are the analyst, then the director. Three steps, always in this order, with a measurable loop:
 
@@ -11,7 +11,8 @@ You are the analyst, then the director. Three steps, always in this order, with 
 2. **BUILD** a new film on a new topic in that style, from code, with the route's kit.
 3. **CHECK** the new film with the same measurements and report how close it got, honestly.
 
-It studies style only. It never copies or ships anyone's video, audio, models, characters, logos or scripts.
+"Copy" always means the STYLE (pacing, cut rhythm, camera feel, colour, light, look, caption habits, voice speed),
+never a channel's videos, frames, characters, audio, music, scripts or logos. It studies style only. It never copies or ships anyone's video, audio, models, characters, logos or scripts.
 Reference files are read locally and never copied into outputs or a repo. Films are described as "in the style
 of <channel>", never as the channel's work. Speak to the user in short, plain language. Paths are relative to this
 skill's folder (`<skill>`).
@@ -54,6 +55,10 @@ with no spread. It writes `ref/measure.json`, contact sheets in `ref/sheets/`, a
 every shot) and the `strip` sheets (a frame every 0.5 s). Numbers alone are not a style. Check the numbers against
 what you see: is the shot count right (dissolves are missed, sudden flashes can add a cut)? Do the camera kinds match
 the moves you see? Is the caption band really the captions? Write down every disagreement.
+Lessons from the first four real studies: a style can have NO hard cuts (all whip or push-through transitions; the
+detector reports them as soft transitions and `pacing.soft_share`), one-word captions changing three times a second
+(the dense caption pass catches them), or no captions at all (then the caption rows describe titles and labels:
+set `build.captions.present` to false and say so). Long-form references: study 2-3 sections of about 150 s each.
 
 ## Step 2: PROFILE and ROUTE
 
@@ -105,9 +110,12 @@ cost a render round; read it fully before the first render.
 5. **Animatic**: `<skill>/scripts/film.sh animatic film.py out/anim` (three half-size stills per shot) and read the
    sheet: each row different from the last, readable at 0.6 s.
 6. **Render**: time one frame per set, tell the user the total, then `<skill>/scripts/film.sh render-all film.py
-   out/seq` in the background. One render at a time (`ANIMSTYLE_LOCK` names the shared lock folder).
-7. **Captions and sound**: `python3 tools/captions.py voice/timing.json --profile profile.json --out out/captions.txt`
-   (prints `--size` and `--y`), `PY tools/mix_audio.py --shots out/seq/shots.txt --voice voice/voice.wav --profile
+   out/seq` in the background. One render at a time (`COPYSTYLE_LOCK` names the shared lock folder).
+7. **Transitions, captions and sound**: if the profile's `pacing.soft_share` is high (above about 0.5), join the
+   shots with `PY <skill>/scripts/xfade.py raw.mp4 soft.mp4 --shots out/seq/shots.txt --kind fade|whip` (encode the
+   frames without captions first, then burn captions on the result: `film.sh encode soft.mp4 out/film.mp4 ...`
+   accepts a video as input). `python3 tools/captions.py voice/timing.json --profile profile.json --out
+   out/captions.txt` prints `--size`, `--y` and `--caption-style` (outline or shadow, from the profile); `PY tools/mix_audio.py --shots out/seq/shots.txt --voice voice/voice.wav --profile
    profile.json --out out/audio.wav`, then `<skill>/scripts/film.sh encode out/seq/all out/film.mp4 --captions-file
    out/captions.txt --size N --y Y --audio out/audio.wav`. Delete the PNG sequences after a good encode (`--rm-seq`).
 
@@ -123,6 +131,10 @@ miss, a summary and the traits not measured. Then:
   to the reference strip sheets. Say in words where it looks alike and where it does not.
 - Fix the largest misses that matter for the look (re-render only the shots involved), and check again. Two rounds
   are usually enough; do not chase every number.
+- Read the misses with sense: a 10-15 s test cannot match the spread of shot lengths (p10 / p90) of a 3-minute
+  reference; one warm sunset shot flips the warmth of a whole short film; in a style without captions, OCR of labels
+  and title cards fills the caption rows. Say which misses are real style gaps and which are artefacts.
+- Absolute camera speed is tuned by eye until the camera rows pass; the kits only set the shape of the moves.
 - Report to the user: the check table summary, the two or three honest gaps, what was not measured, and that the
   numbers only say the statistics are similar: likeness also needs a human eye, and nobody here has heard the sound.
 
@@ -150,4 +162,7 @@ miss, a summary and the traits not measured. Then:
   shapes, render settings, the CLI. `kits/common/captions.py`, `mix_audio.py`.
 - `kits/route*/film.py`: a short profile-driven starting film per route; `kits/route*/recipes/`: full worked examples.
 - `references/`: `profile-template.md`, `routes.md`, `measurements.md`, `blender-rules.md`, `script-and-sound.md`.
-- `styles/README.md`: how ready-made profiles are added and what may be committed.
+- `styles/`: ready-made profiles (zack-d-films-style, ricks-clips-style, historically-style, kurzgesagt-style), each
+  `profile.md` + `profile.json`, studied 2026-12-08. Use them when the user names one of these styles; tell the user
+  which test result the README reports for it. `styles/README.md`: how profiles are added and what may be committed.
+- `references/wording.md`: what the user can truthfully claim about a film made with this skill.

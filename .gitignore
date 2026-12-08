@@ -33,3 +33,4 @@ layers/
 *.exr
 *.wav
 .DS_Store
+styles/*/profile.draft.json

@@ -7,15 +7,15 @@
 #   film.sh animatic <film.py> [outdir] [shot...]         3 half-size stills per shot (+0.2 s, +0.6 s, end), shots in rows
 #   film.sh render  <film.py> <start> <end> <seqdir>      PNG sequence f_0001.png ... (range inside one shot)
 #   film.sh render-all <film.py> [seqroot]                every shot into <seqroot>/<shot>/, resumable
-#   film.sh encode  <seqdir> <out.mp4> [--caption "TEXT@from-to"]... [--captions-file f] [--audio a.wav]
-#                   [--font f.ttf] [--fps 30] [--size px] [--y 0.77] [--rm-seq]
+#   film.sh encode  <seqdir|in.mp4> <out.mp4> [--caption "TEXT@from-to"]... [--captions-file f] [--audio a.wav]
+#                   [--font f.ttf] [--fps 30] [--size px] [--y 0.77] [--caption-style outline|shadow] [--rm-seq]
 #
 # Environment variables in front of the command reach film.py (SAMPLES=20 PCT=50 film.sh still ...).
 # BLENDER=/path/to/blender      if blender is not on PATH
-# ANIMSTYLE_LOCK=/path/to/dir   the lock folder (default: a folder in the system temp dir). Every render takes it
+# COPYSTYLE_LOCK=/path/to/dir   the lock folder (default: a folder in the system temp dir). Every render takes it
 #                               first, so two renders never fight for the GPU. Point every tool on the machine that
-#                               renders at the SAME folder, or they do not exclude each other. ANIMSTYLE_LOCK=none: off.
-# ANIMSTYLE_GREP=pattern        extra log lines to show (the full Blender log is kept only on failure)
+#                               renders at the SAME folder, or they do not exclude each other. COPYSTYLE_LOCK=none: off.
+# COPYSTYLE_GREP=pattern        extra log lines to show (the full Blender log is kept only on failure)
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 die() { echo "film: $*" >&2; exit 1; }
@@ -29,7 +29,7 @@ find_blender() {
   return 1
 }
 
-LOCK="${ANIMSTYLE_LOCK:-${TMPDIR:-/tmp}/animstyle-gpu.lock}"
+LOCK="${COPYSTYLE_LOCK:-${TMPDIR:-/tmp}/copystyle-gpu.lock}"
 HELD=0
 unlock() {
   if [ "$HELD" = 1 ]; then rm -f "$LOCK/pid" 2>/dev/null; rmdir "$LOCK" 2>/dev/null; HELD=0; sleep 1; fi
@@ -48,14 +48,14 @@ lock() {
   trap unlock EXIT; trap 'unlock; exit 130' INT TERM
 }
 
-# run_blender <film.py> <args...>: full log to a file; errors, timings and ANIMSTYLE_GREP lines live on screen
+# run_blender <film.py> <args...>: full log to a file; errors, timings and COPYSTYLE_GREP lines live on screen
 run_blender() {
   local film="$1"; shift
   [ -f "$film" ] || die "no such file: $film"
   local b; b="$(find_blender)" || die "Blender not found. Install Blender 5.x or set BLENDER=/path/to/blender"
-  LOG="$(mktemp "${TMPDIR:-/tmp}/animstyle-log.XXXXXX")"
+  LOG="$(mktemp "${TMPDIR:-/tmp}/copystyle-log.XXXXXX")"
   local pat="Traceback|^ +File \"|Error|Exception|FAILED|SystemExit|not found|FRAMETIME|ANIMTIME|BUILD |PROFILE|CAMERA"
-  [ -n "${ANIMSTYLE_GREP:-}" ] && pat="$pat|$ANIMSTYLE_GREP"
+  [ -n "${COPYSTYLE_GREP:-}" ] && pat="$pat|$COPYSTYLE_GREP"
   "$b" -b --factory-startup -P "$film" -- "$@" 2>&1 | tee "$LOG" | grep --line-buffered -E "$pat" | grep --line-buffered -vE "Deprecat|User property type"
   return "${PIPESTATUS[0]}"
 }
@@ -149,7 +149,7 @@ case "$cmd" in
   encode)
     [ $# -ge 2 ] || die "usage: film.sh encode <seqdir> <out.mp4> [options]"
     dir="$1"; out="$2"; shift 2
-    fps=30; font="${ANIMSTYLE_FONT:-}"; size=""; ypos=0.77; rmseq=0; caps=(); audio=""
+    fps=30; font="${COPYSTYLE_FONT:-}"; size=""; ypos=0.77; rmseq=0; caps=(); audio=""; cstyle=outline
     while [ $# -gt 0 ]; do
       case "$1" in
         --caption) caps+=("$2"); shift 2 ;;
@@ -159,15 +159,22 @@ case "$cmd" in
         --fps) fps="$2"; shift 2 ;;
         --size) size="$2"; shift 2 ;;
         --y) ypos="$2"; shift 2 ;;
+        --caption-style) cstyle="$2"; shift 2 ;;
         --rm-seq) rmseq=1; shift ;;
         *) die "unknown option $1" ;;
       esac
     done
-    first="$(ls "$dir" 2>/dev/null | grep '^f_[0-9]*\.png$' | sort | head -1)"
-    [ -n "$first" ] || die "no f_0001.png style frames in $dir"
-    start=$(echo "$first" | sed 's/^f_0*\([0-9]\)/\1/; s/\.png$//')
-    digits=$(echo "$first" | sed 's/^f_//; s/\.png$//' | awk '{print length($0)}')
-    width=$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=p=0 "$dir/$first")
+    if [ -f "$dir" ]; then            # an existing video (e.g. after xfade.py): burn captions / add sound on it
+      input=(-i "$dir"); start=1
+      width=$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=p=0 "$dir")
+    else
+      first="$(ls "$dir" 2>/dev/null | grep '^f_[0-9]*\.png$' | sort | head -1)"
+      [ -n "$first" ] || die "no f_0001.png style frames in $dir"
+      start=$(echo "$first" | sed 's/^f_0*\([0-9]\)/\1/; s/\.png$//')
+      digits=$(echo "$first" | sed 's/^f_//; s/\.png$//' | awk '{print length($0)}')
+      width=$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=p=0 "$dir/$first")
+      input=(-framerate "$fps" -start_number "$start" -i "$dir/f_%0${digits}d.png")
+    fi
     [ -n "$size" ] || size=$(( width * 74 / 720 ))
     if [ ${#caps[@]} -gt 0 ] && [ -z "$font" ]; then
       for p in "/System/Library/Fonts/Supplemental/Arial Black.ttf" "/System/Library/Fonts/Supplemental/Arial Rounded Bold.ttf" \
@@ -177,7 +184,7 @@ case "$cmd" in
       done
       [ -n "$font" ] || die "no bold font found for the captions; pass --font /path/to/font.ttf"
     fi
-    tmp="$(mktemp -d "${TMPDIR:-/tmp}/animstyle-enc.XXXXXX")"
+    tmp="$(mktemp -d "${TMPDIR:-/tmp}/copystyle-enc.XXXXXX")"
     vf=""; i=0; maxc=$(( width * 13 / 720 * 70 / size ))
     [ ${#caps[@]} -gt 0 ] && cp "$font" "$tmp/font.ttf"
     for c in ${caps[@]+"${caps[@]}"}; do
@@ -187,21 +194,26 @@ case "$cmd" in
       fi
       [ ${#text} -gt "$maxc" ] && echo "film: warning: caption \"$text\" may be wider than the frame (about $maxc characters fit)" >&2
       printf '%s' "$text" > "$tmp/cap$i.txt"
-      vf="${vf}drawtext=fontfile='$tmp/font.ttf':textfile='$tmp/cap$i.txt':expansion=none:fontcolor=white:fontsize=$size:borderw=$(( size / 10 )):bordercolor=black@0.92:shadowcolor=black@0.45:shadowx=0:shadowy=$(( size / 15 )):x=(w-text_w)/2:y=h*$ypos-text_h/2$en,"
+      if [ "$cstyle" = shadow ]; then   # thin dark edge + soft offset shadow, no heavy outline
+        look="borderw=$(( size / 28 + 1 )):bordercolor=black@0.35:shadowcolor=black@0.6:shadowx=$(( size / 18 + 1 )):shadowy=$(( size / 14 + 1 ))"
+      else                                # white, thick dark outline, soft drop shadow
+        look="borderw=$(( size / 10 )):bordercolor=black@0.92:shadowcolor=black@0.45:shadowx=0:shadowy=$(( size / 15 ))"
+      fi
+      vf="${vf}drawtext=fontfile='$tmp/font.ttf':textfile='$tmp/cap$i.txt':expansion=none:fontcolor=white:fontsize=$size:$look:x=(w-text_w)/2:y=h*$ypos-text_h/2$en,"
       i=$(( i + 1 ))
     done
     mkdir -p "$(dirname "$out")"
     if [ -n "$audio" ]; then
-      ffmpeg -v error -y -framerate "$fps" -start_number "$start" -i "$dir/f_%0${digits}d.png" -i "$audio" -vf "${vf}format=yuv420p" \
+      ffmpeg -v error -y "${input[@]}" -i "$audio" -map 0:v -map 1:a -vf "${vf}format=yuv420p" \
         -c:v libx264 -crf 18 -preset slow -c:a aac -b:a 192k -shortest -movflags +faststart "$out" || { rm -rf "$tmp"; die "ffmpeg failed"; }
     else
-      ffmpeg -v error -y -framerate "$fps" -start_number "$start" -i "$dir/f_%0${digits}d.png" -vf "${vf}format=yuv420p" \
+      ffmpeg -v error -y "${input[@]}" -an -vf "${vf}format=yuv420p" \
         -c:v libx264 -crf 18 -preset slow -movflags +faststart "$out" || { rm -rf "$tmp"; die "ffmpeg failed"; }
     fi
     rm -rf "$tmp"
     ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,nb_frames,pix_fmt -of csv=p=0 "$out"
     "$HERE/sheet.sh" "${out%.*}_sheet.jpg" "$out" 12
-    [ $rmseq = 1 ] && { rm -f "$dir"/f_*.png; rmdir "$dir" 2>/dev/null; echo "removed the PNG sequence"; }
+    [ $rmseq = 1 ] && [ -d "$dir" ] && { rm -f "$dir"/f_*.png; rmdir "$dir" 2>/dev/null; echo "removed the PNG sequence"; }
     echo "wrote $out" ;;
 
   *) sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;

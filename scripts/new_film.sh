@@ -23,7 +23,7 @@ cat > "$dir/NOTES.md" <<EOF
 # NOTES
 
 Route: $route. Profile: ${prof:-none (kit defaults)}.
-Made with the animstyle skill. In the style of: (fill in). Not affiliated with or endorsed by that channel.
+Made with the copy-any-style skill. In the style of: (fill in). Not affiliated with or endorsed by that channel.
 
 ## Shot table (fill in as you go: frames, picture, camera move, engine, seconds per frame)
 

@@ -38,7 +38,7 @@ if is_video "$1" && [ $# -le 2 ]; then
 fi
 files=("$@"); n=${#files[@]}
 cols="${SHEET_COLS:-$n}"; rows=$(( (n + cols - 1) / cols ))
-lst="$(mktemp "${TMPDIR:-/tmp}/animstyle-sheet.XXXXXX")"
+lst="$(mktemp "${TMPDIR:-/tmp}/copystyle-sheet.XXXXXX")"
 for f in "${files[@]}"; do [ -f "$f" ] || die "no such file: $f"; echo "file '$(cd "$(dirname "$f")" && pwd)/$(basename "$f")'" >> "$lst"; done
 ffmpeg -v error -y -f concat -safe 0 -i "$lst" -vf "scale=-2:$H,tile=${cols}x${rows}:color=black" -frames:v 1 -q:v 3 "$out" || { rm -f "$lst"; die "ffmpeg failed"; }
 rm -f "$lst"

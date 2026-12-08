@@ -80,7 +80,7 @@ def tile(files, cols, out_pattern, rows_max, tmp):
 
 def sheets(path, res, outdir, fps_arg, strip_fps):
     src = M.Source(path, fps_arg)
-    tmp = tempfile.mkdtemp(prefix="animstyle-sheet-")
+    tmp = tempfile.mkdtemp(prefix="copystyle-sheet-")
     base = os.path.splitext(src.name)[0][:40].replace(" ", "_")
     made = []
     try:
@@ -132,7 +132,7 @@ def sheets(path, res, outdir, fps_arg, strip_fps):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("inputs", nargs="+")
+    ap.add_argument("inputs", nargs="*")
     ap.add_argument("--out", required=True)
     ap.add_argument("--name")
     ap.add_argument("--fps", type=float, help="frame rate of a folder of frames (omit for unrelated stills)")
@@ -140,6 +140,7 @@ def main():
     ap.add_argument("--no-whisper", action="store_true")
     ap.add_argument("--no-sheets", action="store_true")
     ap.add_argument("--strip-fps", type=float, default=2.0)
+    ap.add_argument("--repool", action="store_true", help="recompute pooled numbers and the draft from <out>/ref/measure.json")
     a = ap.parse_args()
     out = os.path.abspath(a.out)
     name = a.name or os.path.basename(out.rstrip("/"))
@@ -151,6 +152,9 @@ def main():
         if os.path.commonpath([rp, os.path.realpath(out)]) == os.path.realpath(out) and not rp.startswith(os.path.realpath(ref)):
             print("note: %s lies inside the style folder; keep reference media under %s/ (git-ignored) or outside" % (p, ref))
     results, made = [], []
+    if a.repool:
+        results = json.load(open(os.path.join(ref, "measure.json")))["references"]
+        a.inputs = []
     for p in a.inputs:
         r = M.measure(p, a.fps, ocr=not a.no_ocr, whisper=not a.no_whisper)
         results.append(r)
@@ -159,7 +163,7 @@ def main():
     pooled = M.pool(results)
     methods = {"captions": sorted(set(r["captions"]["method"] for r in results)),
                "speech": "faster-whisper" if any(r.get("audio", {}).get("words_per_s") for r in results) else "not measured"}
-    doc = {"tool": "animstyle study", "name": name, "references": results, "pooled": pooled}
+    doc = {"tool": "copy-any-style study", "name": name, "references": results, "pooled": pooled}
     with open(os.path.join(ref, "measure.json"), "w") as fh:
         json.dump(doc, fh, indent=1)
     draft = PS.draft_profile(name, pooled, results, methods)

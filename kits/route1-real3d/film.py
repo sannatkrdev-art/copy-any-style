@@ -7,11 +7,11 @@ Two sets, as in the finished films this kit was taken from:
   macro  EEVEE, Standard + Medium High Contrast: one glossy organic hero, a light rig that turns with the camera
          (key, two rims, top, fill), a glow card in the depth, floating motes. 1.5 to 3 s per frame on an Apple M4.
   day    Cycles 20 spp + denoise, AgX Punchy: daylight ground, sky, sun, fill, rim and a hero object. With
-         ANIMSTYLE_CHARACTER=<folder of a Rocketbox avatar> (scripts/get_character.sh, only with the user's yes)
+         COPYSTYLE_CHARACTER=<folder of a Rocketbox avatar> (scripts/get_character.sh, only with the user's yes)
          a library person stands in the set. 3.5 to 5 s per frame.
 The full worked examples (X-ray torso with a beating heart, travelling inside a vessel) are in recipes/.
 
-How the profile drives it (profile.json next to this file or $ANIMSTYLE_PROFILE):
+How the profile drives it (profile.json next to this file or $COPYSTYLE_PROFILE):
   build.palette   glow card and motes take the warmest / brightest colours; hero base colour = most saturated
   build.shots     shot lengths; build.camera: whip tau, move kinds, measured shake as rotation jitter
   build.focus     shallow focus when the references had a sharp centre (centre_border_sharpness >= 2)
@@ -20,7 +20,7 @@ env: PCT, SAMPLES, EXPO, KEYL / RIML / FILL (macro light gains), MB=0, NOSHAKE=1
 import bpy, bmesh, os, sys, math, random
 from mathutils import Vector, noise
 HERE = os.path.dirname(os.path.abspath(__file__))
-for p in (HERE, os.path.join(HERE, "..", "common"), os.path.join(os.environ.get("ANIMSTYLE_HOME", ""), "kits", "common")):
+for p in (HERE, os.path.join(HERE, "..", "common"), os.path.join(os.environ.get("COPYSTYLE_HOME", ""), "kits", "common")):
     if os.path.exists(os.path.join(p, "animstyle_bpy.py")):
         sys.path.insert(0, p); break
 import animstyle_bpy as A
@@ -105,7 +105,7 @@ def build_day():
     bpy.ops.mesh.primitive_plane_add(size=80)
     g = bpy.context.active_object
     g.data.materials.append(A.principled("ground", A.hex_lin(GLOW[len(GLOW) // 3]), rough=0.9))
-    ch = os.environ.get("ANIMSTYLE_CHARACTER") or os.environ.get("CINE3D_CHARACTER")
+    ch = os.environ.get("COPYSTYLE_CHARACTER") or os.environ.get("CINE3D_CHARACTER")
     if ch and A.import_character(ch):
         return {"subj": Vector((0, 0, 1.2))}
     h = hero_mesh("hero", 0.45)

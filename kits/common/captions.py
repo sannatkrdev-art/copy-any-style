@@ -33,6 +33,8 @@ def main():
     size = int(round((cap.get("height_share") or 0.045) * a.height / 0.72))   # letter (cap) height ~ 0.72 em
     y = cap.get("y_centre") or 0.78
     case = a.case or cap.get("case") or "upper"
+    if case not in ("upper", "lower"):
+        case = "as-is"
     maxc = int(a.width * 0.92 / (size * 0.62))                                 # bold sans: ~0.62 em per character
     cards = []
     for ln in load_words(a.timing):
@@ -60,7 +62,7 @@ def main():
     else:
         print(text)
     print("cards: %d, %d words per card, %d px letters, centre at %.2f of the height" % (len(out), per, size, y), file=sys.stderr)
-    print("encode options: --size %d --y %.3f" % (size, y), file=sys.stderr)
+    print("encode options: --size %d --y %.3f --caption-style %s" % (size, y, cap.get("style") or "outline"), file=sys.stderr)
 
 
 if __name__ == "__main__":

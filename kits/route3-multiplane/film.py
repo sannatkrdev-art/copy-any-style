@@ -8,7 +8,7 @@ depths; a perspective camera trucks across them, so near layers slide faster tha
 of field softens what is not the subject. The character is a cut-out puppet: flat parts on pivots, keyed rotations.
 No image files and no Pillow are needed. For hand-painted texture layers see recipes/doodle-history (Pillow pre-step).
 
-How the profile drives it (profile.json next to this file or $ANIMSTYLE_PROFILE):
+How the profile drives it (profile.json next to this file or $COPYSTYLE_PROFILE):
   build.palette   sky = lightest, far layers = mid colours, near layers and ink = darkest
   build.shots     shot lengths; build.camera: whip tau, move kinds, measured shake as rotation jitter
   build.focus     centre_border_sharpness > 2 means shallow focus: the f-stop opens up
@@ -17,7 +17,7 @@ env: PCT, SAMPLES (EEVEE, default 24), MB=0, NOSHAKE=1, GRAIN (paint grain, defa
 import bpy, os, sys, math
 from mathutils import Vector
 HERE = os.path.dirname(os.path.abspath(__file__))
-for p in (HERE, os.path.join(HERE, "..", "common"), os.path.join(os.environ.get("ANIMSTYLE_HOME", ""), "kits", "common")):
+for p in (HERE, os.path.join(HERE, "..", "common"), os.path.join(os.environ.get("COPYSTYLE_HOME", ""), "kits", "common")):
     if os.path.exists(os.path.join(p, "animstyle_bpy.py")):
         sys.path.insert(0, p); break
 import animstyle_bpy as A

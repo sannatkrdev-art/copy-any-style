@@ -7,14 +7,14 @@
 #   setup.sh --check-only    only report
 #
 # Nothing is installed into the system Python. study.py / check.py run with <skill>/.venv/bin/python, or with any
-# python3 that has numpy (set ANIMSTYLE_PYTHON).
+# python3 that has numpy (set COPYSTYLE_PYTHON).
 set -u
 SKILL="$(cd "$(dirname "$0")/.." && pwd)"
 VENV="$SKILL/.venv"
 mode="${1:-}"
 
 report() {
-  local py="${ANIMSTYLE_PYTHON:-$VENV/bin/python}"
+  local py="${COPYSTYLE_PYTHON:-$VENV/bin/python}"
   [ -x "$py" ] || py="$(command -v python3)"
   echo "python     $py"
   "$py" -c "import numpy" 2>/dev/null && echo "numpy      ok (required)" || echo "numpy      MISSING (required: run scripts/setup.sh)"

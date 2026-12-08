@@ -15,6 +15,8 @@ FFPROBE = os.environ.get("FFPROBE", "ffprobe")
 SAMPLE_FPS = 2.0          # colour, focus and caption samples per second
 MAX_SAMPLES = 600         # cap for long videos (spread evenly)
 OCR_MAX = 120             # at most this many frames go through tesseract
+DENSE_FPS = 6.0           # caption band samples per second (one-word cards last about 0.3 s)
+DENSE_MAX_OCR = 900       # cap on OCR reads in the dense caption pass
 P1_SHORT = 144            # pass-1 analysis size (short side, pixels): cuts and camera motion
 P2_LONG = 640             # pass-2 analysis size (long side): colour, focus, captions
 
@@ -42,7 +44,7 @@ class Source:
             self.files = [os.path.join(self.path, f) for f in files]
             self.kind = "sequence" if fps else "stills"
             self.fps = float(fps) if fps else 1.0
-            self.tmp = tempfile.mkdtemp(prefix="animstyle-")
+            self.tmp = tempfile.mkdtemp(prefix="copystyle-")
             lst = os.path.join(self.tmp, "list.txt")
             with open(lst, "w") as fh:
                 for f in self.files:
@@ -223,7 +225,7 @@ def pass1(src):
         hist /= hist.sum()
         t = g[:h // 4 * 4, :w // 4 * 4].reshape(h // 4, 4, w // 4, 4).mean(axis=(1, 3))
         tn = (t - t.mean()) / (t.std() + 1e-6)
-        f = {"luma": float(g.mean() / 255.0)}
+        f = {"luma": float(g.mean() / 255.0), "th": tn[::2, ::2].astype(np.float16), "hist": hist}
         if prev is not None:
             f["dh"] = float(0.5 * np.abs(hist - prev).sum())
             f["dp"] = float(np.abs(t - prevt).mean() / 255.0)
@@ -259,6 +261,39 @@ def find_cuts(feats, fps):
                 continue
             cuts.append(i)
     return cuts, s
+
+
+def find_whips(feats, fps, cuts):
+    """soft transitions: a burst of fast change over several frames (a whip pan, a fast push through the subject, a
+    quick dissolve) after which the picture is a different picture. Burst = run of frames whose 3-frame mean change
+    is above 0.12 with a peak of at least 0.2, at most 1.5 s long. Different picture = the frames just before and just
+    after the burst have thumbnail correlation < 0.35 and colour-histogram distance > 0.2. Bursts within 0.3 s of a
+    hard cut belong to that cut. Returns the frame of each burst's peak."""
+    n = len(feats)
+    s = np.zeros(n)
+    for i in range(1, n):
+        s[i] = 0.6 * feats[i]["dh"] + 0.4 * min(1.0, feats[i]["dp"] * 4.0)
+    sm = np.convolve(s, np.ones(3) / 3, mode="same")
+    near = int(round(0.3 * fps))
+    out, i = [], 1
+    while i < n:
+        if sm[i] <= 0.12:
+            i += 1
+            continue
+        a = i
+        while i < n and sm[i] > 0.12:
+            i += 1
+        b = i - 1
+        if (b - a + 1) > fps * 1.5 or s[a:b + 1].max() < 0.2:
+            continue
+        pa, pb = max(0, a - 2), min(n - 1, b + 2)
+        ncc = float((feats[pa]["th"].astype(np.float32) * feats[pb]["th"].astype(np.float32)).mean())
+        hd = float(0.5 * np.abs(feats[pa]["hist"] - feats[pb]["hist"]).sum())
+        if ncc < 0.35 and hd > 0.2:
+            pk = a + int(np.argmax(s[a:b + 1]))
+            if not any(abs(pk - c) <= near or a - near <= c <= b + near for c in cuts):
+                out.append(pk)
+    return out
 
 
 def shot_motion(feats, a, b, fps):
@@ -464,7 +499,7 @@ def pass2(src, use_ocr):
         vf = "fps=%.6f" % rate
     rng = np.random.default_rng(1)
     pix, per = [], []
-    tmpdir = tempfile.mkdtemp(prefix="animstyle-ocr-")
+    tmpdir = tempfile.mkdtemp(prefix="copystyle-ocr-")
     ocr_every = max(1, int(math.ceil(n_est / float(OCR_MAX))))
     try:
         for i, fr in enumerate(src.frames(w, h, vf_extra=vf)):
@@ -534,7 +569,7 @@ def whisper_words(src, pcm=None):
         from faster_whisper import WhisperModel
     except Exception:
         return None, "faster_whisper not installed"
-    name = os.environ.get("ANIMSTYLE_WHISPER", "small")
+    name = os.environ.get("COPYSTYLE_WHISPER", "small")
     try:
         m = WhisperModel(name, device="cpu", compute_type="int8", local_files_only=True)
     except Exception as e:
@@ -646,7 +681,7 @@ def measure(path, fps=None, ocr=True, whisper=True):
 
 def _measure(src, ocr, whisper):
     use_ocr = ocr and have_tesseract()
-    out = {"source": src.name, "kind": src.kind, "tool": "animstyle measure v%d" % VERSION,
+    out = {"source": src.name, "kind": src.kind, "tool": "copy-any-style measure v%d" % VERSION,
            "format": {"width": src.w, "height": src.h, "aspect_w_over_h": rnd(src.w / float(src.h), 4),
                       "fps": rnd(src.fps, 3), "duration_s": rnd(src.duration, 2), "frames": src.nframes,
                       "how": "ffprobe stream info" if src.kind == "video" else "picture size; fps as given (--fps)"},
@@ -656,19 +691,26 @@ def _measure(src, ocr, whisper):
         log("%s: pass 1 (cuts, camera)" % src.name)
         feats, p1 = pass1(src)
         n = len(feats)
-        cuts, score = find_cuts(feats, src.fps)
+        hard, score = find_cuts(feats, src.fps)
+        whips = find_whips(feats, src.fps, hard)
+        cuts = sorted(hard + whips)
+        kinds_b = {c: ("hard cut" if c in hard else "soft transition") for c in cuts}
         starts = [0] + cuts
         ends = cuts + [n]
         shots = []
         for k, (a, b) in enumerate(zip(starts, ends)):
             m = shot_motion(feats, a, b, src.fps)
             shots.append({"n": k + 1, "f0": a, "f1": b - 1, "start_s": rnd(a / src.fps, 3), "len_s": rnd((b - a) / src.fps, 3),
-                          "camera": m})
+                          "starts_with": kinds_b.get(a, "film start"), "camera": m})
         lens = np.array([s["len_s"] for s in shots])
         dur = n / src.fps
         out["frames_decoded"] = n
-        out["pacing"] = {"how": "hard cuts found as one-frame spikes in colour-histogram + pixel change (pass 1 at %dx%d); "
-                                "dissolves, fades and whip-pan transitions without a hard cut are not counted" % p1,
+        out["pacing"] = {"how": "shots are split at hard cuts (one-frame spikes in colour-histogram + pixel change, pass 1 at "
+                                "%dx%d) and at soft transitions (a burst of fast change up to 1.5 s long after which the picture "
+                                "is a different picture: whip pans, fast pushes through the subject, quick dissolves). Slow "
+                                "dissolves and fades are not counted" % p1,
+                         "hard_cuts": len(hard), "soft_transitions": len(whips),
+                         "soft_share": rnd(len(whips) / float(max(1, len(cuts)))),
                          "shots": len(shots), "cuts_per_10s": rnd(len(cuts) / dur * 10, 2),
                          "shot_median_s": rnd(pct(lens, 50), 2), "shot_mean_s": rnd(lens.mean(), 2),
                          "shot_p10_s": rnd(pct(lens, 10), 2), "shot_p90_s": rnd(pct(lens, 90), 2),
@@ -727,6 +769,17 @@ def _measure(src, ocr, whisper):
                            "videos measured by this same tool",
                     "centre_border_sharpness": agg("sharp_cb"), "blurred_share": agg("blur_share"), "edge_energy": agg("edge")}
     out["captions"] = captions_summary(per, step, use_ocr)
+    cap = out["captions"]
+    if use_ocr and src.kind != "stills" and cap.get("y_centre") and (cap.get("present_share") or 0) >= 0.15 \
+            and os.environ.get("COPYSTYLE_DENSE", "1") == "1":
+        log("%s: captions, dense pass" % src.name)
+        d = caption_dense(src, cap["y_centre"], cap.get("height_share") or 0.04)
+        if d:
+            for k in ("words_per_card", "changes_per_10s"):
+                if k in cap:
+                    cap[k + "_sparse"] = cap[k]
+            cap.update(d)
+            cap["method"] = "ocr"
     if not use_ocr:
         out["not_measured"].append("caption words per card (tesseract not found; caption bands come from a pixel heuristic only)")
     # ---- audio
@@ -740,10 +793,83 @@ def _measure(src, ocr, whisper):
             out["captions"]["note"] = "the voice has %d words" % len(words)
     else:
         out["not_measured"].append("audio (pictures only)")
+    if src.kind != "stills":
+        out["not_measured"].append("slow dissolves and fades (longer than 1.5 s) are not detected as transitions")
     out["not_measured"] += ["character design, model detail, materials, acting and story (look at the sheets)",
                             "the meaning of shots and the order of ideas (look at the sheets and listen)"]
     out["samples"] = [{k: (rnd(v, 3) if isinstance(v, float) else v) for k, v in p.items() if k not in ("bands",)} for p in per]
     return out
+
+
+def _norm(t):
+    return re.sub(r"[^A-Z0-9]", "", t.upper())
+
+
+def caption_dense(src, yc, hshare, fps=DENSE_FPS):
+    """captions only: the caption band (found by the 2 fps pass) at 6 frames per second, at 1280 px long side.
+    The band is read by OCR only when its picture changed since the last read (mean change of a small thumbnail),
+    so one-word cards that last a third of a second are seen. A new card = text that differs from the previous
+    card (string similarity < 0.6, so small misreads of the same card do not count)."""
+    import difflib
+    w, h = size_long(src, 1280)
+    half = max(2.6 * hshare, 0.05)
+    y0 = max(0, int((yc - half) * h)) // 2 * 2
+    y1 = min(h, int((yc + half) * h)) // 2 * 2
+    bh = y1 - y0
+    if bh < 8:
+        return None
+    vf = "fps=%.3f,scale=%d:%d:flags=area,crop=%d:%d:0:%d" % (fps, w, h, w, bh, y0)
+    cmd = [FFMPEG, "-v", "error", "-nostdin"] + src.input + ["-vf", vf + ",format=gray", "-an", "-f", "rawvideo", "-"]
+    p = subprocess.Popen(cmd, stdout=subprocess.PIPE)
+    tmpdir = tempfile.mkdtemp(prefix="copystyle-dense-")
+    seq, last_thumb, last_txt, calls, i = [], None, "", 0, 0
+    try:
+        while True:
+            b = p.stdout.read(w * bh)
+            if len(b) < w * bh:
+                break
+            g = np.frombuffer(b, np.uint8).reshape(bh, w)
+            th = g[: bh // 4 * 4, : w // 4 * 4].reshape(bh // 4, 4, w // 4, 4).mean(axis=(1, 3))
+            if last_thumb is None or np.abs(th - last_thumb).mean() > 5.0:
+                if calls < DENSE_MAX_OCR:
+                    words = ocr_words(g, tmpdir, i)
+                    # ocr_words filters by height relative to the crop; keep words of caption size only
+                    words = [wd for wd in words if wd["h"] * bh >= 0.6 * hshare * h]
+                    last_txt = " ".join(ln["text"] for ln in sorted(group_lines(words), key=lambda o: o["yc"]))
+                    calls += 1
+                last_thumb = th
+            seq.append((i / fps, last_txt))
+            i += 1
+    finally:
+        p.stdout.close(); p.wait()
+        shutil.rmtree(tmpdir, ignore_errors=True)
+    if not seq:
+        return None
+    cards = []                                     # (start, end, text)
+    for t, txt in seq:
+        n = _norm(txt)
+        if not n:
+            if cards and cards[-1][1] is None:
+                cards[-1][1] = t
+            continue
+        if cards and cards[-1][1] is None and difflib.SequenceMatcher(None, _norm(cards[-1][2]), n).ratio() >= 0.6:
+            continue
+        if cards and cards[-1][1] is None:
+            cards[-1][1] = t
+        cards.append([t, None, txt])
+    if cards and cards[-1][1] is None:
+        cards[-1][1] = seq[-1][0] + 1.0 / fps
+    dur = len(seq) / float(fps)
+    if not cards:
+        return {"dense_note": "no caption text read in the band at %.0f fps" % fps}
+    lens = [c[1] - c[0] for c in cards]
+    return {"words_per_card": rnd(pct([len(c[2].split()) for c in cards], 50), 1),
+            "changes_per_10s": rnd(len(cards) / dur * 10, 2),
+            "card_seconds_median": rnd(pct(lens, 50), 2),
+            "cards": len(cards), "dense_ocr_reads": calls,
+            "dense_how": "caption band %.2f-%.2f of the height, %d fps, OCR when the band changed (%d reads)" % (
+                y0 / float(h), y1 / float(h), fps, calls),
+            "examples": [c[2] for c in cards[:12]]}
 
 
 def captions_summary(per, step, use_ocr):
@@ -814,8 +940,9 @@ def pool(results):
         out["pacing"] = {"shots": int(len(lens)), "cuts_per_10s": rnd(cuts / dur * 10, 2), "shot_median_s": rnd(pct(lens, 50), 2),
                          "shot_p10_s": rnd(pct(lens, 10), 2), "shot_p90_s": rnd(pct(lens, 90), 2),
                          "first_cut_s": rnd(pct(firsts, 50), 2) if firsts else None,
-                         "shot_median_s_spread": rnd(np.std([r["pacing"]["shot_median_s"] for r in vids]), 2),
-                         "cuts_per_10s_spread": rnd(np.std([r["pacing"]["cuts_per_10s"] for r in vids]), 2)}
+                         "shot_median_s_spread": spread(vids, "pacing", "shot_median_s"),
+                         "cuts_per_10s_spread": spread(vids, "pacing", "cuts_per_10s"),
+                         "soft_share": rnd(sum(r["pacing"].get("soft_transitions", 0) for r in vids) / float(max(1, cuts)))}
         cams = [s["camera"] for r in vids for s in r["shots"] if s["camera"]]
         if cams:
             kinds = {}
@@ -882,6 +1009,14 @@ def wmean(results, grp, k, n=3):
 
 
 def spread(results, grp, k):
+    """spread across reference videos: standard deviation for 2 videos; from 3 on, the median absolute deviation
+    x 1.4826 (the same scale for normal data, but one odd video, e.g. a single 37 s continuous shot among 2 s
+    shots, does not blow the tolerance up)"""
     vals = [_get(r, grp, k) for r in results]
     vals = [v for v in vals if v is not None]
-    return rnd(float(np.std(vals)), 4) if len(vals) > 1 else None
+    if len(vals) < 2:
+        return None
+    if len(vals) == 2:
+        return rnd(float(np.std(vals)), 4)
+    med = float(np.median(vals))
+    return rnd(1.4826 * float(np.median([abs(v - med) for v in vals])), 4)

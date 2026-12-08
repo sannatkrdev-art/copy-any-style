@@ -6,7 +6,7 @@ the `.jpg` is six frames of its real output.
 
 - `human-xray.py` / `.md`: a Rocketbox person in daylight; the torso turns to glass and shows a beating heart.
   Needs the character: `scripts/get_character.sh` (about 90 MB, MIT, ask the user first), then
-  `ANIMSTYLE_CHARACTER=<folder>/Male_Adult_01` (the older name `CINE3D_CHARACTER` also works).
+  `COPYSTYLE_CHARACTER=<folder>/Male_Adult_01` (the older name `CINE3D_CHARACTER` also works).
 - `inside-body.py` / `.md`: travelling inside a blood vessel, EEVEE with a volume.
 
 Run one: `<skill>/scripts/film.sh still <skill>/kits/route1-real3d/recipes/inside-body.py 80 out/test.png`.

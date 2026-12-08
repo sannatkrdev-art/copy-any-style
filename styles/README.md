@@ -33,4 +33,5 @@ style without studying references first. To add one:
    `styles/<name>/sheets/`. Say honestly in profile.md how close it got and what was not measured.
 5. Commit only `profile.md`, `profile.json` and `sheets/`. Run `git status` and check that nothing from `ref/` shows.
 
-No ready-made profiles are included yet.
+Included (studied 2026-12-08): `zack-d-films-style`, `ricks-clips-style`, `historically-style`,
+`kurzgesagt-style`. Their test films live outside the repo; the README reports their check results.

@@ -15,7 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 def find_character():
     need = os.path.join("Export", "Male_Adult_01_facial.fbx")
     tried = []
-    for d in (os.environ.get("ANIMSTYLE_CHARACTER"), os.environ.get("CINE3D_CHARACTER"),
+    for d in (os.environ.get("COPYSTYLE_CHARACTER"), os.environ.get("CINE3D_CHARACTER"),
               os.path.join(HERE, "assets", "rocketbox", "Male_Adult_01"),
               os.path.join(HERE, "..", "..", "assets", "rocketbox", "Male_Adult_01"),
               os.path.join("assets", "rocketbox", "Male_Adult_01")):

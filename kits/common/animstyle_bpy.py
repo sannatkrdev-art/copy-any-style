@@ -41,11 +41,11 @@ DEFAULT_BUILD = {
 
 
 class Profile:
-    """profile.json -> numbers for the build. Looks in $ANIMSTYLE_PROFILE, then profile.json next to film.py."""
+    """profile.json -> numbers for the build. Looks in $COPYSTYLE_PROFILE, then profile.json next to film.py."""
 
     def __init__(self, film_dir):
         self.path = None
-        cands = [os.environ.get("ANIMSTYLE_PROFILE"), os.path.join(film_dir, "profile.json")]
+        cands = [os.environ.get("COPYSTYLE_PROFILE"), os.path.join(film_dir, "profile.json")]
         self.data = {}
         for c in cands:
             if c and os.path.exists(c):
@@ -59,7 +59,7 @@ class Profile:
             elif v is not None and v != []:
                 b[k] = v
         self.b = b
-        log("PROFILE %s" % (self.path or "none found: kit defaults (set ANIMSTYLE_PROFILE or put profile.json next to film.py)"))
+        log("PROFILE %s" % (self.path or "none found: kit defaults (set COPYSTYLE_PROFILE or put profile.json next to film.py)"))
 
     def get(self, group, key, default=None):
         v = self.b.get(group, {})

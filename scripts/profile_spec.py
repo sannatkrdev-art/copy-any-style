@@ -2,7 +2,7 @@
 profile.json and how check.py scores a film against it. One table, so study and check never disagree."""
 import datetime, math
 
-SCHEMA = "animstyle-profile/1"
+SCHEMA = "copy-any-style-profile/1"
 
 # key (group.metric in pooled measurements), label, unit, tolerance rule
 #   ("abs", a)           tolerance = a
@@ -15,6 +15,7 @@ TARGETS = [
     ("pacing.shot_p90_s", "long shots (90th percentile)", "s", ("rel", 0.35, 0.5)),
     ("pacing.cuts_per_10s", "cuts per 10 s", "", ("rel", 0.25, 0.5)),
     ("pacing.first_cut_s", "first cut", "s", ("rel", 0.5, 0.6)),
+    ("pacing.soft_share", "share of shot changes that are soft (whip / push-through), not hard cuts", "", ("abs", 0.25)),
     ("camera.locked_share", "share of locked-off shots", "", ("abs", 0.15)),
     ("camera.fast_then_settle_share", "share of fast-then-settle moves", "", ("abs", 0.15)),
     ("camera.speed_median", "camera speed (median)", "w/s", ("rel", 0.5, 0.03)),
@@ -80,10 +81,13 @@ def draft_profile(name, pooled, results, methods):
     build = {
         "how": "numbers the kits read (kits/common/animstyle_bpy.py: Profile). Edit them by hand if the eye disagrees with "
                "the measurement, and say so in profile.md",
-        "width": 720 if vertical else 1280, "height": 1280 if vertical else 720,
-        "fps": int(round(fm.get("fps") or 30)),
+        # long side 1280, the short side from the measured aspect; at most 30 fps (60 fps doubles render time and
+        # the checks compare seconds, not frames)
+        "width": int(round(1280 * (fm.get("aspect_w_over_h") or 0.5625) / 2)) * 2 if vertical else 1280,
+        "height": 1280 if vertical else int(round(1280 / (fm.get("aspect_w_over_h") or 1.7778) / 2)) * 2,
+        "fps": min(30, int(round(fm.get("fps") or 30))),
         "shots": {"median_s": pc.get("shot_median_s"), "p10_s": pc.get("shot_p10_s"), "p90_s": pc.get("shot_p90_s"),
-                  "first_cut_s": pc.get("first_cut_s")},
+                  "first_cut_s": pc.get("first_cut_s"), "soft_share": pc.get("soft_share")},
         "camera": {"locked_share": cam.get("locked_share"), "fast_then_settle_share": cam.get("fast_then_settle_share"),
                    "front_share": cam.get("front_share_median"), "speed_w_per_s": cam.get("speed_median"),
                    "peak_w_per_s": cam.get("speed_peak_median"), "shake_w": cam.get("shake_median_w"),
