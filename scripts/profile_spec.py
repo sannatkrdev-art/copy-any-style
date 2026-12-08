@@ -1,0 +1,153 @@
+"""profile_spec.py: which measured numbers become targets, how wide each target is, how study.py drafts
+profile.json and how check.py scores a film against it. One table, so study and check never disagree."""
+import datetime, math
+
+SCHEMA = "animstyle-profile/1"
+
+# key (group.metric in pooled measurements), label, unit, tolerance rule
+#   ("abs", a)           tolerance = a
+#   ("rel", r, floor)    tolerance = max(floor, r * |target|)
+# the tolerance is also widened to 1.5x the spread across reference videos when that is larger.
+TARGETS = [
+    ("format.aspect_w_over_h", "aspect (width / height)", "", ("abs", 0.02)),
+    ("pacing.shot_median_s", "median shot length", "s", ("rel", 0.25, 0.3)),
+    ("pacing.shot_p10_s", "short shots (10th percentile)", "s", ("rel", 0.35, 0.25)),
+    ("pacing.shot_p90_s", "long shots (90th percentile)", "s", ("rel", 0.35, 0.5)),
+    ("pacing.cuts_per_10s", "cuts per 10 s", "", ("rel", 0.25, 0.5)),
+    ("pacing.first_cut_s", "first cut", "s", ("rel", 0.5, 0.6)),
+    ("camera.locked_share", "share of locked-off shots", "", ("abs", 0.15)),
+    ("camera.fast_then_settle_share", "share of fast-then-settle moves", "", ("abs", 0.15)),
+    ("camera.speed_median", "camera speed (median)", "w/s", ("rel", 0.5, 0.03)),
+    ("camera.speed_peak_median", "camera peak speed", "w/s", ("rel", 0.5, 0.1)),
+    ("camera.front_share_median", "share of a move done in its first quarter", "", ("abs", 0.1)),
+    ("camera.shake_median_w", "handheld shake", "w", ("rel", 1.0, 0.0015)),
+    ("camera.zoom_in_share", "share of push-ins", "", ("abs", 0.2)),
+    ("motion_energy.median", "motion energy", "", ("rel", 0.5, 0.004)),
+    ("colour.palette", "palette (weighted colour distance)", "dE", ("abs", 12.0)),
+    ("colour.L_mean", "brightness L* (mean)", "", ("abs", 6.0)),
+    ("colour.L_p5", "shadows L* (5th percentile)", "", ("abs", 6.0)),
+    ("colour.L_p95", "highlights L* (95th percentile)", "", ("abs", 6.0)),
+    ("colour.contrast_L_std", "contrast (L* spread)", "", ("abs", 4.0)),
+    ("colour.chroma_mean", "colourfulness (chroma)", "", ("abs", 6.0)),
+    ("colour.warmth", "warm vs cool", "", ("abs", 0.25)),
+    ("colour.black_share", "near-black share", "", ("abs", 0.08)),
+    ("colour.white_share", "near-white share", "", ("abs", 0.08)),
+    ("colour.centre_minus_border_L", "centre brighter than border", "", ("abs", 6.0)),
+    ("focus.centre_border_sharpness", "sharp centre vs border (depth of field)", "x", ("rel", 0.4, 0.3)),
+    ("focus.blurred_share", "blurred area share", "", ("abs", 0.12)),
+    ("captions.present_share", "frames with captions", "", ("abs", 0.2)),
+    ("captions.y_centre", "caption height on screen (0 top, 1 bottom)", "", ("abs", 0.05)),
+    ("captions.height_share", "caption letter height / frame", "", ("rel", 0.3, 0.006)),
+    ("captions.words_per_card", "words per caption card", "", ("abs", 1.0)),
+    ("captions.changes_per_10s", "caption changes per 10 s", "", ("rel", 0.4, 1.0)),
+    ("audio.lufs_integrated", "loudness", "LUFS", ("abs", 2.5)),
+    ("audio.words_per_s", "voice speed", "words/s", ("abs", 0.4)),
+    ("audio.pause_median_s", "pause length (median)", "s", ("abs", 0.12)),
+    ("audio.silent_share", "silent share", "", ("abs", 0.1)),
+]
+GROUP_NAMES = {"format": "format", "pacing": "pacing and cuts", "camera": "camera", "motion_energy": "motion",
+               "colour": "colour and light", "focus": "focus", "captions": "captions", "audio": "sound and voice"}
+
+
+def get(d, path):
+    g, k = path.split(".", 1)
+    v = d.get(g, {})
+    v = v.get(k) if isinstance(v, dict) else None
+    return v
+
+
+def tolerance(rule, value, spread_):
+    if rule[0] == "abs":
+        t = rule[1]
+    else:
+        t = max(rule[2], rule[1] * abs(value))
+    if spread_:
+        t = max(t, 1.5 * spread_)
+    return round(t, 4)
+
+
+def draft_profile(name, pooled, results, methods):
+    targets = {}
+    for key, label, unit, rule in TARGETS:
+        v = get(pooled, key)
+        if v is None or (isinstance(v, list) and not v):
+            continue
+        sp = get(pooled, key + "_spread") if not isinstance(v, list) else None
+        targets[key] = {"value": v, "tol": tolerance(rule, v if not isinstance(v, list) else 0, sp), "unit": unit, "label": label}
+    pc = pooled.get("pacing", {}); cam = pooled.get("camera", {}); col = pooled.get("colour", {})
+    cap = pooled.get("captions", {}); au = pooled.get("audio", {}); fm = pooled.get("format", {}); fo = pooled.get("focus", {})
+    vertical = (fm.get("aspect_w_over_h") or 0.5625) < 1
+    build = {
+        "how": "numbers the kits read (kits/common/animstyle_bpy.py: Profile). Edit them by hand if the eye disagrees with "
+               "the measurement, and say so in profile.md",
+        "width": 720 if vertical else 1280, "height": 1280 if vertical else 720,
+        "fps": int(round(fm.get("fps") or 30)),
+        "shots": {"median_s": pc.get("shot_median_s"), "p10_s": pc.get("shot_p10_s"), "p90_s": pc.get("shot_p90_s"),
+                  "first_cut_s": pc.get("first_cut_s")},
+        "camera": {"locked_share": cam.get("locked_share"), "fast_then_settle_share": cam.get("fast_then_settle_share"),
+                   "front_share": cam.get("front_share_median"), "speed_w_per_s": cam.get("speed_median"),
+                   "peak_w_per_s": cam.get("speed_peak_median"), "shake_w": cam.get("shake_median_w"),
+                   "zoom_in_share": cam.get("zoom_in_share"), "zoom_out_share": cam.get("zoom_out_share")},
+        "palette": [p["hex"] for p in col.get("palette", [])],
+        "palette_shares": [p["share"] for p in col.get("palette", [])],
+        "exposure": {"L_mean": col.get("L_mean"), "L_p5": col.get("L_p5"), "L_p95": col.get("L_p95"),
+                     "contrast_L_std": col.get("contrast_L_std"), "chroma_mean": col.get("chroma_mean"), "warmth": col.get("warmth")},
+        "focus": {"centre_border_sharpness": fo.get("centre_border_sharpness"), "blurred_share": fo.get("blurred_share")},
+        "captions": {"present": (cap.get("present_share") or 0) > 0.3, "y_centre": cap.get("y_centre"),
+                     "height_share": cap.get("height_share"), "words_per_card": cap.get("words_per_card"),
+                     "changes_per_10s": cap.get("changes_per_10s"),
+                     "look": "fill this from the sheets: case, colour, outline, font family guess"},
+        "voice": {"words_per_s": au.get("words_per_s"), "pause_median_s": au.get("pause_median_s"),
+                  "lufs": au.get("lufs_integrated")},
+    }
+    return {
+        "schema": SCHEMA,
+        "name": name,
+        "in_the_style_of": "fill in: who or what this style was studied from (never claim to be them)",
+        "route": None,
+        "route_reason": "fill in after looking at the sheets (references/routes.md)",
+        "source": {"references": len(results), "seconds": round(sum(r["format"].get("duration_s") or 0 for r in results), 1),
+                   "measured": datetime.date.today().isoformat(), "tool": results[0]["tool"] if results else None,
+                   "methods": methods},
+        "targets": targets,
+        "build": build,
+        "not_measured": sorted(set(x for r in results for x in r.get("not_measured", []))),
+    }
+
+
+def palette_distance(target, got):
+    """weighted mean over target colours of the distance (CIE76 dE in Lab) to the nearest got colour,
+    plus the same the other way round, averaged. 0 = same palette."""
+    def one(a, b):
+        tot = sum(p["share"] for p in a) or 1.0
+        s = 0.0
+        for p in a:
+            d = min(math.dist(p["lab"], q["lab"]) for q in b)
+            s += p["share"] * d
+        return s / tot
+    return 0.5 * (one(target, got) + one(got, target))
+
+
+def compare(profile, meas):
+    """-> list of rows (group, key, label, target, got, tol, distance, verdict)"""
+    rows = []
+    for key, label, unit, rule in TARGETS:
+        t = profile.get("targets", {}).get(key)
+        if not t:
+            continue
+        g = get(meas, key)
+        grp = key.split(".")[0]
+        if g is None or (isinstance(g, list) and not g):
+            rows.append((grp, key, t.get("label", label), t["value"], None, t["tol"], None, "not measured"))
+            continue
+        if key == "colour.palette":
+            d_abs = palette_distance(t["value"], g)
+            tv = " ".join(p["hex"] for p in t["value"][:6]); gv = " ".join(p["hex"] for p in g[:6])
+        else:
+            d_abs = abs(g - t["value"]); tv, gv = t["value"], g
+        d = d_abs / (t["tol"] or 1e-9)
+        verdict = "pass" if d <= 1.0 else ("near" if d <= 2.0 else "miss")
+        if key == "colour.palette":
+            tv = "%s" % tv; gv = "%s (dE %.1f)" % (gv, d_abs)
+        rows.append((grp, key, t.get("label", label), tv, gv, t["tol"], round(d, 2), verdict))
+    return rows

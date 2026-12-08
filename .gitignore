@@ -1,0 +1,35 @@
+# reference material: frames, words and media of someone else's work never go into git
+styles/*/ref/
+styles/**/*.mp4
+styles/**/*.mov
+styles/**/*.mkv
+styles/**/*.webm
+styles/**/*.avi
+styles/**/*.m4a
+styles/**/*.mp3
+styles/**/*.wav
+styles/**/*.aac
+styles/**/*.png
+styles/**/*.jpg
+styles/**/*.jpeg
+styles/**/*.webp
+# ...except contact sheets of our own films made in a style
+!styles/*/sheets/
+!styles/*/sheets/*.jpg
+ref/
+references/media/
+# downloaded library characters (scripts/get_character.sh), speech models, python env
+assets/
+.venv/
+__pycache__/
+*.pyc
+# render output
+out/
+seq/
+layers/
+*.mp4
+*.blend
+*.blend1
+*.exr
+*.wav
+.DS_Store
