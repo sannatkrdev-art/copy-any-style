@@ -1,0 +1,65 @@
+{
+ "speed": 1.0,
+ "lines": [
+  {
+   "shot": "l01",
+   "text": "Your legs get tired. Your heart never does."
+  },
+  {
+   "shot": "l02",
+   "text": "It beats about a hundred thousand times a day."
+  },
+  {
+   "shot": "l03",
+   "text": "So why doesn't it burn out?",
+   "pause": 0.192
+  },
+  {
+   "shot": "l04",
+   "text": "Push a leg muscle hard and it tires fast."
+  },
+  {
+   "shot": "l05",
+   "text": "Heart muscle is built differently."
+  },
+  {
+   "shot": "l06",
+   "text": "Its cells are packed with mitochondria, tiny power plants."
+  },
+  {
+   "shot": "l07",
+   "text": "They fill about a third of each cell, far more than in leg muscle.",
+   "pause": 0.192
+  },
+  {
+   "shot": "l08",
+   "text": "And the heart feeds itself first."
+  },
+  {
+   "shot": "l09",
+   "text": "Its arteries are the first to branch off the aorta."
+  },
+  {
+   "shot": "l10",
+   "text": "Fresh blood with every beat.",
+   "pause": 0.192
+  },
+  {
+   "shot": "l11",
+   "text": "And it does rest."
+  },
+  {
+   "shot": "l12",
+   "text": "Between beats it relaxes. At rest, for longer than it squeezes.",
+   "pause": 0.192
+  },
+  {
+   "shot": "l13",
+   "text": "So your heart isn't tireless."
+  },
+  {
+   "shot": "l14",
+   "text": "It takes a hundred thousand tiny naps a day."
+  }
+ ]
+}

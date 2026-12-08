@@ -141,6 +141,8 @@ def main():
     ap.add_argument("--no-sheets", action="store_true")
     ap.add_argument("--strip-fps", type=float, default=2.0)
     ap.add_argument("--repool", action="store_true", help="recompute pooled numbers and the draft from <out>/ref/measure.json")
+    ap.add_argument("--add-detail", action="store_true", help="measure only the detail group of the given inputs and add it "
+                    "to <out>/ref/measure.json (matched by file name), then repool")
     a = ap.parse_args()
     out = os.path.abspath(a.out)
     name = a.name or os.path.basename(out.rstrip("/"))
@@ -152,8 +154,17 @@ def main():
         if os.path.commonpath([rp, os.path.realpath(out)]) == os.path.realpath(out) and not rp.startswith(os.path.realpath(ref)):
             print("note: %s lies inside the style folder; keep reference media under %s/ (git-ignored) or outside" % (p, ref))
     results, made = [], []
-    if a.repool:
+    if a.repool or a.add_detail:
         results = json.load(open(os.path.join(ref, "measure.json")))["references"]
+        if a.add_detail:
+            byname = {r["source"]: r for r in results}
+            for p in a.inputs:
+                r = byname.get(os.path.basename(p.rstrip("/")))
+                if r is None:
+                    print("note: %s is not in measure.json; skipped" % p)
+                    continue
+                r["detail"] = M.measure_detail(p, a.fps)
+                print("detail %s: %s" % (r["source"], {k: v for k, v in r["detail"].items() if k != "how"}))
         a.inputs = []
     for p in a.inputs:
         r = M.measure(p, a.fps, ocr=not a.no_ocr, whisper=not a.no_whisper)

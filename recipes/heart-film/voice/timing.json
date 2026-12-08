@@ -1,0 +1,670 @@
+{
+ "tempo": 0.96,
+ "duration": 38.456,
+ "engine": "elevenlabs",
+ "voice": "Brian",
+ "lines": [
+  {
+   "id": "l01",
+   "text": "Your legs get tired. Your heart never does.",
+   "start": 0.2,
+   "end": 2.151,
+   "words": [
+    {
+     "w": "Your",
+     "start": 0.2,
+     "end": 0.372
+    },
+    {
+     "w": "legs",
+     "start": 0.42,
+     "end": 0.638
+    },
+    {
+     "w": "get",
+     "start": 0.686,
+     "end": 0.831
+    },
+    {
+     "w": "tired.",
+     "start": 0.868,
+     "end": 1.182
+    },
+    {
+     "w": "Your",
+     "start": 1.23,
+     "end": 1.364
+    },
+    {
+     "w": "heart",
+     "start": 1.424,
+     "end": 1.594
+    },
+    {
+     "w": "never",
+     "start": 1.642,
+     "end": 1.823
+    },
+    {
+     "w": "does.",
+     "start": 1.872,
+     "end": 2.12
+    }
+   ]
+  },
+  {
+   "id": "l02",
+   "text": "It beats about a hundred thousand times a day.",
+   "start": 2.501,
+   "end": 4.672,
+   "words": [
+    {
+     "w": "It",
+     "start": 2.501,
+     "end": 2.618
+    },
+    {
+     "w": "beats",
+     "start": 2.667,
+     "end": 2.884
+    },
+    {
+     "w": "about",
+     "start": 2.921,
+     "end": 3.126
+    },
+    {
+     "w": "a",
+     "start": 3.163,
+     "end": 3.204
+    },
+    {
+     "w": "hundred",
+     "start": 3.271,
+     "end": 3.538
+    },
+    {
+     "w": "thousand",
+     "start": 3.574,
+     "end": 3.936
+    },
+    {
+     "w": "times",
+     "start": 3.984,
+     "end": 4.251
+    },
+    {
+     "w": "a",
+     "start": 4.299,
+     "end": 4.341
+    },
+    {
+     "w": "day.",
+     "start": 4.383,
+     "end": 4.641
+    }
+   ]
+  },
+  {
+   "id": "l03",
+   "text": "So why doesn't it burn out?",
+   "start": 5.022,
+   "end": 6.535,
+   "words": [
+    {
+     "w": "So",
+     "start": 5.022,
+     "end": 5.227
+    },
+    {
+     "w": "why",
+     "start": 5.287,
+     "end": 5.481
+    },
+    {
+     "w": "doesn't",
+     "start": 5.566,
+     "end": 5.917
+    },
+    {
+     "w": "it",
+     "start": 5.966,
+     "end": 6.038
+    },
+    {
+     "w": "burn",
+     "start": 6.074,
+     "end": 6.292
+    },
+    {
+     "w": "out?",
+     "start": 6.352,
+     "end": 6.535
+    }
+   ]
+  },
+  {
+   "id": "l04",
+   "text": "Push a leg muscle hard and it tires fast.",
+   "start": 7.085,
+   "end": 9.278,
+   "words": [
+    {
+     "w": "Push",
+     "start": 7.085,
+     "end": 7.354
+    },
+    {
+     "w": "a",
+     "start": 7.403,
+     "end": 7.445
+    },
+    {
+     "w": "leg",
+     "start": 7.511,
+     "end": 7.681
+    },
+    {
+     "w": "muscle",
+     "start": 7.742,
+     "end": 8.031
+    },
+    {
+     "w": "hard",
+     "start": 8.068,
+     "end": 8.238
+    },
+    {
+     "w": "and",
+     "start": 8.261,
+     "end": 8.334
+    },
+    {
+     "w": "it",
+     "start": 8.382,
+     "end": 8.455
+    },
+    {
+     "w": "tires",
+     "start": 8.479,
+     "end": 8.794
+    },
+    {
+     "w": "fast.",
+     "start": 8.842,
+     "end": 9.247
+    }
+   ]
+  },
+  {
+   "id": "l05",
+   "text": "Heart muscle is built differently.",
+   "start": 9.628,
+   "end": 11.436,
+   "words": [
+    {
+     "w": "Heart",
+     "start": 9.628,
+     "end": 10.014
+    },
+    {
+     "w": "muscle",
+     "start": 10.074,
+     "end": 10.436
+    },
+    {
+     "w": "is",
+     "start": 10.473,
+     "end": 10.557
+    },
+    {
+     "w": "built",
+     "start": 10.618,
+     "end": 10.823
+    },
+    {
+     "w": "differently.",
+     "start": 10.872,
+     "end": 11.405
+    }
+   ]
+  },
+  {
+   "id": "l06",
+   "text": "Its cells are packed with mitochondria, tiny power plants.",
+   "start": 11.786,
+   "end": 15.155,
+   "words": [
+    {
+     "w": "Its",
+     "start": 11.786,
+     "end": 11.981
+    },
+    {
+     "w": "cells",
+     "start": 12.018,
+     "end": 12.345
+    },
+    {
+     "w": "are",
+     "start": 12.393,
+     "end": 12.502
+    },
+    {
+     "w": "packed",
+     "start": 12.563,
+     "end": 12.889
+    },
+    {
+     "w": "with",
+     "start": 12.913,
+     "end": 13.046
+    },
+    {
+     "w": "mitochondria,",
+     "start": 13.106,
+     "end": 13.929
+    },
+    {
+     "w": "tiny",
+     "start": 14.098,
+     "end": 14.4
+    },
+    {
+     "w": "power",
+     "start": 14.449,
+     "end": 14.691
+    },
+    {
+     "w": "plants.",
+     "start": 14.751,
+     "end": 15.124
+    }
+   ]
+  },
+  {
+   "id": "l07",
+   "text": "They fill about a third of each cell, far more than in leg muscle.",
+   "start": 15.505,
+   "end": 18.866,
+   "words": [
+    {
+     "w": "They",
+     "start": 15.505,
+     "end": 15.632
+    },
+    {
+     "w": "fill",
+     "start": 15.68,
+     "end": 15.85
+    },
+    {
+     "w": "about",
+     "start": 15.898,
+     "end": 16.079
+    },
+    {
+     "w": "a",
+     "start": 16.104,
+     "end": 16.146
+    },
+    {
+     "w": "third",
+     "start": 16.225,
+     "end": 16.478
+    },
+    {
+     "w": "of",
+     "start": 16.515,
+     "end": 16.564
+    },
+    {
+     "w": "each",
+     "start": 16.611,
+     "end": 16.756
+    },
+    {
+     "w": "cell,",
+     "start": 16.793,
+     "end": 17.12
+    },
+    {
+     "w": "far",
+     "start": 17.422,
+     "end": 17.688
+    },
+    {
+     "w": "more",
+     "start": 17.773,
+     "end": 17.93
+    },
+    {
+     "w": "than",
+     "start": 17.966,
+     "end": 18.099
+    },
+    {
+     "w": "in",
+     "start": 18.159,
+     "end": 18.22
+    },
+    {
+     "w": "leg",
+     "start": 18.28,
+     "end": 18.45
+    },
+    {
+     "w": "muscle.",
+     "start": 18.51,
+     "end": 18.866
+    }
+   ]
+  },
+  {
+   "id": "l08",
+   "text": "And the heart feeds itself first.",
+   "start": 19.416,
+   "end": 20.875,
+   "words": [
+    {
+     "w": "And",
+     "start": 19.416,
+     "end": 19.54
+    },
+    {
+     "w": "the",
+     "start": 19.576,
+     "end": 19.648
+    },
+    {
+     "w": "heart",
+     "start": 19.697,
+     "end": 19.891
+    },
+    {
+     "w": "feeds",
+     "start": 19.939,
+     "end": 20.156
+    },
+    {
+     "w": "itself",
+     "start": 20.193,
+     "end": 20.495
+    },
+    {
+     "w": "first.",
+     "start": 20.531,
+     "end": 20.844
+    }
+   ]
+  },
+  {
+   "id": "l09",
+   "text": "Its arteries are the first to branch off the aorta.",
+   "start": 21.225,
+   "end": 23.946,
+   "words": [
+    {
+     "w": "Its",
+     "start": 21.225,
+     "end": 21.434
+    },
+    {
+     "w": "arteries",
+     "start": 21.482,
+     "end": 21.87
+    },
+    {
+     "w": "are",
+     "start": 21.906,
+     "end": 21.991
+    },
+    {
+     "w": "the",
+     "start": 22.027,
+     "end": 22.1
+    },
+    {
+     "w": "first",
+     "start": 22.16,
+     "end": 22.414
+    },
+    {
+     "w": "to",
+     "start": 22.45,
+     "end": 22.523
+    },
+    {
+     "w": "branch",
+     "start": 22.583,
+     "end": 22.934
+    },
+    {
+     "w": "off",
+     "start": 23.019,
+     "end": 23.297
+    },
+    {
+     "w": "the",
+     "start": 23.345,
+     "end": 23.418
+    },
+    {
+     "w": "aorta.",
+     "start": 23.478,
+     "end": 23.915
+    }
+   ]
+  },
+  {
+   "id": "l10",
+   "text": "Fresh blood with every beat.",
+   "start": 24.296,
+   "end": 26.35,
+   "words": [
+    {
+     "w": "Fresh",
+     "start": 24.296,
+     "end": 24.768
+    },
+    {
+     "w": "blood",
+     "start": 24.865,
+     "end": 25.288
+    },
+    {
+     "w": "with",
+     "start": 25.335,
+     "end": 25.493
+    },
+    {
+     "w": "every",
+     "start": 25.59,
+     "end": 25.904
+    },
+    {
+     "w": "beat.",
+     "start": 25.965,
+     "end": 26.319
+    }
+   ]
+  },
+  {
+   "id": "l11",
+   "text": "And it does rest.",
+   "start": 26.9,
+   "end": 28.023,
+   "words": [
+    {
+     "w": "And",
+     "start": 26.9,
+     "end": 27.054
+    },
+    {
+     "w": "it",
+     "start": 27.115,
+     "end": 27.188
+    },
+    {
+     "w": "does",
+     "start": 27.248,
+     "end": 27.502
+    },
+    {
+     "w": "rest.",
+     "start": 27.599,
+     "end": 27.992
+    }
+   ]
+  },
+  {
+   "id": "l12",
+   "text": "Between beats it relaxes. At rest, for longer than it squeezes.",
+   "start": 28.373,
+   "end": 31.851,
+   "words": [
+    {
+     "w": "Between",
+     "start": 28.373,
+     "end": 28.786
+    },
+    {
+     "w": "beats",
+     "start": 28.859,
+     "end": 29.101
+    },
+    {
+     "w": "it",
+     "start": 29.138,
+     "end": 29.198
+    },
+    {
+     "w": "relaxes.",
+     "start": 29.234,
+     "end": 29.875
+    },
+    {
+     "w": "At",
+     "start": 30.045,
+     "end": 30.214
+    },
+    {
+     "w": "rest,",
+     "start": 30.298,
+     "end": 30.601
+    },
+    {
+     "w": "for",
+     "start": 30.649,
+     "end": 30.77
+    },
+    {
+     "w": "longer",
+     "start": 30.83,
+     "end": 31.097
+    },
+    {
+     "w": "than",
+     "start": 31.133,
+     "end": 31.254
+    },
+    {
+     "w": "it",
+     "start": 31.29,
+     "end": 31.35
+    },
+    {
+     "w": "squeezes.",
+     "start": 31.386,
+     "end": 31.822
+    }
+   ]
+  },
+  {
+   "id": "l13",
+   "text": "So your heart isn't tireless.",
+   "start": 32.401,
+   "end": 34.093,
+   "words": [
+    {
+     "w": "So",
+     "start": 32.401,
+     "end": 32.643
+    },
+    {
+     "w": "your",
+     "start": 32.727,
+     "end": 32.884
+    },
+    {
+     "w": "heart",
+     "start": 32.97,
+     "end": 33.223
+    },
+    {
+     "w": "isn't",
+     "start": 33.284,
+     "end": 33.538
+    },
+    {
+     "w": "tireless.",
+     "start": 33.574,
+     "end": 34.061
+    }
+   ]
+  },
+  {
+   "id": "l14",
+   "text": "It takes a hundred thousand tiny naps a day.",
+   "start": 34.443,
+   "end": 36.856,
+   "words": [
+    {
+     "w": "It",
+     "start": 34.443,
+     "end": 34.567
+    },
+    {
+     "w": "takes",
+     "start": 34.603,
+     "end": 34.857
+    },
+    {
+     "w": "a",
+     "start": 34.905,
+     "end": 34.947
+    },
+    {
+     "w": "hundred",
+     "start": 35.051,
+     "end": 35.353
+    },
+    {
+     "w": "thousand",
+     "start": 35.401,
+     "end": 35.789
+    },
+    {
+     "w": "tiny",
+     "start": 35.836,
+     "end": 36.091
+    },
+    {
+     "w": "naps",
+     "start": 36.151,
+     "end": 36.418
+    },
+    {
+     "w": "a",
+     "start": 36.453,
+     "end": 36.495
+    },
+    {
+     "w": "day.",
+     "start": 36.55,
+     "end": 36.825
+    }
+   ]
+  }
+ ]
+}

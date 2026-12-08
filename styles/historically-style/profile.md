@@ -72,7 +72,8 @@ extreme face close-ups and title cards ("5 SECONDS LATER"). (seen: strip sheets 
 ## Route
 Route 3 (2.5D multiplane of drawn layers). Reason: everything is flat drawing; the motion is cut-out style (held poses,
 sliding and rotating parts, slow pans) over painted backgrounds. The character drawing quality is the limit, not the
-motion. (If a reference relied on full frame-by-frame acting it would be route 5.)
+motion. (If a reference relied on full frame-by-frame acting it would be out of reach from code.)
+Nearest recipe (match.py): doodle-history, then the toonshorts ink, lofi and watercolour styles.
 
 ## Corrections to the earlier hand-made assumptions
 From the earlier doodle-history notes:

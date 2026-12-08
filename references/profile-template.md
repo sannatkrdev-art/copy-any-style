@@ -68,7 +68,8 @@ words.>
 characters and logos (never reproduced). Say how close the chosen route gets instead.>
 
 ## Route
-Route <1-5>: <name>. Reason: <one or two sentences from what you saw>. If route 5: say plainly that this style is
+Route <1-5 or none>: <name>, and the recipe match.py ranked first. Reason: <one or two sentences from what you saw>.
+If out of reach (none): say plainly that this style is
 out of reach from code today and what the nearest honest alternative is.
 
 ## Corrections to the measured numbers

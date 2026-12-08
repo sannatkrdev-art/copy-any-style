@@ -1,0 +1,57 @@
+{
+ "speed": 1.0,
+ "lines": [
+  {
+   "shot": "l01",
+   "text": "Lost people really do walk in circles.",
+   "pause": 0.2
+  },
+  {
+   "shot": "l02",
+   "text": "Picture a hiker, sure he's walking straight."
+  },
+  {
+   "shot": "l03",
+   "text": "Then clouds swallow the sun."
+  },
+  {
+   "shot": "l04",
+   "text": "Later, the same tree again."
+  },
+  {
+   "shot": "l05",
+   "text": "And footprints. His own.",
+   "pause": 0.25
+  },
+  {
+   "shot": "l06",
+   "text": "Scientists in Germany tested it."
+  },
+  {
+   "shot": "l07",
+   "text": "Blindfolded walkers, told to go straight, curled into circles."
+  },
+  {
+   "shot": "l08",
+   "text": "Some under twenty metres wide.",
+   "pause": 0.2
+  },
+  {
+   "shot": "l09",
+   "text": "It's not a shorter leg."
+  },
+  {
+   "shot": "l10",
+   "text": "Tiny errors in your sense of straight ahead just pile up.",
+   "pause": 0.2
+  },
+  {
+   "shot": "l11",
+   "text": "With the sun out, walkers held their line."
+  },
+  {
+   "shot": "l12",
+   "text": "So pick a landmark. The sun was his compass."
+  }
+ ]
+}

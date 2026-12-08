@@ -1,0 +1,364 @@
+{
+ "schema": "copy-any-style-profile/1",
+ "name": "human-xray",
+ "in_the_style_of": "our own recipe output (measured from cine3d zack-human/out/clip.mp4 (the human-xray example))",
+ "route": null,
+ "route_reason": null,
+ "source": {
+  "references": 1,
+  "seconds": 5.5,
+  "measured": "2026-12-08",
+  "tool": "copy-any-style measure v1",
+  "measured_from": "cine3d zack-human/out/clip.mp4 (the human-xray example)"
+ },
+ "targets": {
+  "format.aspect_w_over_h": {
+   "value": 0.5625,
+   "tol": 0.02,
+   "unit": "",
+   "label": "aspect (width / height)"
+  },
+  "pacing.shot_median_s": {
+   "value": 5.5,
+   "tol": 1.375,
+   "unit": "s",
+   "label": "median shot length"
+  },
+  "pacing.shot_p10_s": {
+   "value": 5.5,
+   "tol": 1.925,
+   "unit": "s",
+   "label": "short shots (10th percentile)"
+  },
+  "pacing.shot_p90_s": {
+   "value": 5.5,
+   "tol": 1.925,
+   "unit": "s",
+   "label": "long shots (90th percentile)"
+  },
+  "pacing.cuts_per_10s": {
+   "value": 0.0,
+   "tol": 0.5,
+   "unit": "",
+   "label": "cuts per 10 s"
+  },
+  "pacing.soft_share": {
+   "value": 0.0,
+   "tol": 0.25,
+   "unit": "",
+   "label": "share of shot changes that are soft (whip / push-through), not hard cuts"
+  },
+  "camera.locked_share": {
+   "value": 0.0,
+   "tol": 0.15,
+   "unit": "",
+   "label": "share of locked-off shots"
+  },
+  "camera.fast_then_settle_share": {
+   "value": 0.0,
+   "tol": 0.15,
+   "unit": "",
+   "label": "share of fast-then-settle moves"
+  },
+  "camera.speed_median": {
+   "value": 0.007,
+   "tol": 0.03,
+   "unit": "w/s",
+   "label": "camera speed (median)"
+  },
+  "camera.speed_peak_median": {
+   "value": 0.048,
+   "tol": 0.1,
+   "unit": "w/s",
+   "label": "camera peak speed"
+  },
+  "camera.front_share_median": {
+   "value": 0.245,
+   "tol": 0.1,
+   "unit": "",
+   "label": "share of a move done in its first quarter"
+  },
+  "camera.shake_median_w": {
+   "value": 0.0001,
+   "tol": 0.0015,
+   "unit": "w",
+   "label": "handheld shake"
+  },
+  "camera.zoom_in_share": {
+   "value": 0.0,
+   "tol": 0.2,
+   "unit": "",
+   "label": "share of push-ins"
+  },
+  "motion_energy.median": {
+   "value": 0.0017,
+   "tol": 0.004,
+   "unit": "",
+   "label": "motion energy"
+  },
+  "colour.palette": {
+   "value": [
+    {
+     "hex": "#c9bdb3",
+     "share": 0.338,
+     "lab": [
+      77.3,
+      2.5,
+      6.5
+     ]
+    },
+    {
+     "hex": "#849ca0",
+     "share": 0.182,
+     "lab": [
+      62.6,
+      -7.6,
+      -4.9
+     ]
+    },
+    {
+     "hex": "#588547",
+     "share": 0.163,
+     "lab": [
+      51.1,
+      -27.8,
+      28.5
+     ]
+    },
+    {
+     "hex": "#629ed4",
+     "share": 0.157,
+     "lab": [
+      63.3,
+      -4.5,
+      -33.3
+     ]
+    },
+    {
+     "hex": "#1c5010",
+     "share": 0.107,
+     "lab": [
+      29.3,
+      -30.4,
+      30.7
+     ]
+    },
+    {
+     "hex": "#3d362c",
+     "share": 0.053,
+     "lab": [
+      23.0,
+      1.0,
+      7.5
+     ]
+    }
+   ],
+   "tol": 12.0,
+   "unit": "dE",
+   "label": "palette (weighted colour distance)"
+  },
+  "colour.L_mean": {
+   "value": 60.471,
+   "tol": 6.0,
+   "unit": "",
+   "label": "brightness L* (mean)"
+  },
+  "colour.L_p5": {
+   "value": 24.583,
+   "tol": 6.0,
+   "unit": "",
+   "label": "shadows L* (5th percentile)"
+  },
+  "colour.L_p95": {
+   "value": 83.253,
+   "tol": 6.0,
+   "unit": "",
+   "label": "highlights L* (95th percentile)"
+  },
+  "colour.contrast_L_std": {
+   "value": 19.749,
+   "tol": 4.0,
+   "unit": "",
+   "label": "contrast (L* spread)"
+  },
+  "colour.chroma_mean": {
+   "value": 20.959,
+   "tol": 6.0,
+   "unit": "",
+   "label": "colourfulness (chroma)"
+  },
+  "colour.warmth": {
+   "value": -0.227,
+   "tol": 0.25,
+   "unit": "",
+   "label": "warm vs cool"
+  },
+  "colour.black_share": {
+   "value": 0.016,
+   "tol": 0.08,
+   "unit": "",
+   "label": "near-black share"
+  },
+  "colour.white_share": {
+   "value": 0.018,
+   "tol": 0.08,
+   "unit": "",
+   "label": "near-white share"
+  },
+  "colour.centre_minus_border_L": {
+   "value": 8.062,
+   "tol": 6.0,
+   "unit": "",
+   "label": "centre brighter than border"
+  },
+  "detail.gradient_entropy": {
+   "value": 1.938,
+   "tol": 0.3876,
+   "unit": "bits",
+   "label": "texture richness (gradient entropy)"
+  },
+  "detail.segments": {
+   "value": 319.0,
+   "tol": 95.7,
+   "unit": "",
+   "label": "colour regions per frame"
+  },
+  "detail.flat_share": {
+   "value": 0.192,
+   "tol": 0.12,
+   "unit": "",
+   "label": "empty flat area share"
+  },
+  "detail.edge_density": {
+   "value": 0.12,
+   "tol": 0.042,
+   "unit": "",
+   "label": "edge density"
+  },
+  "detail.moving_share": {
+   "value": 0.0,
+   "tol": 0.02,
+   "unit": "",
+   "label": "secondary motion (moving area besides the camera)"
+  },
+  "focus.centre_border_sharpness": {
+   "value": 6.845,
+   "tol": 2.738,
+   "unit": "x",
+   "label": "sharp centre vs border (depth of field)"
+  },
+  "focus.blurred_share": {
+   "value": 0.484,
+   "tol": 0.12,
+   "unit": "",
+   "label": "blurred area share"
+  },
+  "captions.present_share": {
+   "value": 0.545,
+   "tol": 0.2,
+   "unit": "",
+   "label": "frames with captions"
+  },
+  "captions.y_centre": {
+   "value": 0.776,
+   "tol": 0.05,
+   "unit": "",
+   "label": "caption height on screen (0 top, 1 bottom)"
+  },
+  "captions.height_share": {
+   "value": 0.0668,
+   "tol": 0.02,
+   "unit": "",
+   "label": "caption letter height / frame"
+  },
+  "captions.words_per_card": {
+   "value": 1.0,
+   "tol": 1.0,
+   "unit": "",
+   "label": "words per caption card"
+  },
+  "captions.changes_per_10s": {
+   "value": 9.09,
+   "tol": 3.636,
+   "unit": "",
+   "label": "caption changes per 10 s"
+  }
+ },
+ "build": {
+  "how": "numbers the kits read (kits/common/animstyle_bpy.py: Profile). Edit them by hand if the eye disagrees with the measurement, and say so in profile.md",
+  "width": 720,
+  "height": 1280,
+  "fps": 30,
+  "shots": {
+   "median_s": 5.5,
+   "p10_s": 5.5,
+   "p90_s": 5.5,
+   "first_cut_s": null,
+   "soft_share": 0.0
+  },
+  "camera": {
+   "locked_share": 0.0,
+   "fast_then_settle_share": 0.0,
+   "front_share": 0.245,
+   "speed_w_per_s": 0.007,
+   "peak_w_per_s": 0.048,
+   "shake_w": 0.0001,
+   "zoom_in_share": 0.0,
+   "zoom_out_share": 0.0
+  },
+  "palette": [
+   "#c9bdb3",
+   "#849ca0",
+   "#588547",
+   "#629ed4",
+   "#1c5010",
+   "#3d362c"
+  ],
+  "palette_shares": [
+   0.338,
+   0.182,
+   0.163,
+   0.157,
+   0.107,
+   0.053
+  ],
+  "exposure": {
+   "L_mean": 60.471,
+   "L_p5": 24.583,
+   "L_p95": 83.253,
+   "contrast_L_std": 19.749,
+   "chroma_mean": 20.959,
+   "warmth": -0.227
+  },
+  "focus": {
+   "centre_border_sharpness": 6.845,
+   "blurred_share": 0.484
+  },
+  "detail": {
+   "gradient_entropy": 1.938,
+   "segments": 319.0,
+   "flat_share": 0.192,
+   "edge_density": 0.12,
+   "moving_share": 0.0
+  },
+  "captions": {
+   "present": true,
+   "y_centre": 0.776,
+   "height_share": 0.0668,
+   "words_per_card": 1.0,
+   "changes_per_10s": 9.09,
+   "look": "fill this from the sheets: case, colour, outline, font family guess"
+  },
+  "voice": {
+   "words_per_s": null,
+   "pause_median_s": null,
+   "lufs": null
+  }
+ },
+ "not_measured": [
+  "audio: the file has no sound track",
+  "character design, model detail, materials, acting and story (look at the sheets)",
+  "slow dissolves and fades (longer than 1.5 s) are not detected as transitions",
+  "the meaning of shots and the order of ideas (look at the sheets and listen)"
+ ]
+}

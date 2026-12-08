@@ -232,6 +232,10 @@ def pass1(src):
             f["ncc"] = float((tn * prevtn).mean())
             mx, my, z, r, pk, nb = mot(prevg, g)
             f.update(tx=mx, ty=my, z=z, r=r, pk=pk, nb=nb)
+            # secondary motion: what still changes after the camera's global shift is removed (8 px tiles)
+            sh = np.roll(np.roll(prevg, int(round(my * w)), axis=0), int(round(mx * w)), axis=1)
+            res = tile_mean(np.abs(g - sh)[8:-8, 8:-8], 8)
+            f["mov"] = float((res > 10.0).mean())
         feats.append(f)
         prev, prevg, prevt, prevtn = hist, g, t, tn
         if i % 300 == 0 and i:
@@ -403,6 +407,55 @@ def tile_mean(a, t):
     return a[:h, :w].reshape(h // t, t, w // t, t).mean(axis=(1, 3))
 
 
+def _segments(q):
+    """connected regions of equal quantised colour on a small grid (4-neighbour min-label propagation)"""
+    h, w = q.shape
+    lab = np.arange(h * w).reshape(h, w)
+    for _ in range(200):
+        old = lab
+        m = lab.copy()
+        same = q[1:, :] == q[:-1, :]
+        m[1:, :] = np.where(same, np.minimum(m[1:, :], lab[:-1, :]), m[1:, :])
+        m[:-1, :] = np.where(same, np.minimum(m[:-1, :], lab[1:, :]), m[:-1, :])
+        same = q[:, 1:] == q[:, :-1]
+        m[:, 1:] = np.where(same, np.minimum(m[:, 1:], lab[:, :-1]), m[:, 1:])
+        m[:, :-1] = np.where(same, np.minimum(m[:, :-1], lab[:, 1:]), m[:, :-1])
+        lab = m
+        if np.array_equal(lab, old):
+            break
+    _, counts = np.unique(lab, return_counts=True)
+    return int((counts >= 6).sum())
+
+
+def detail_of(fr, g):
+    """how much is in a frame: edge density, colour regions, gradient entropy, flat share (see DETAIL_HOW)"""
+    gn = g / 255.0
+    gx = np.abs(np.diff(gn, axis=1))[:-1, :]
+    gy = np.abs(np.diff(gn, axis=0))[:, :-1]
+    mag = np.hypot(gx, gy)
+    edge = float((mag > 0.06).mean())
+    hist, _ = np.histogram(np.clip(mag, 0, 0.4), bins=32, range=(0, 0.4))
+    pr = hist / max(1, hist.sum())
+    ent = float(-(pr[pr > 0] * np.log2(pr[pr > 0])).sum())
+    std = tile_mean(gn * gn, 16) - tile_mean(gn, 16) ** 2
+    flat = float((np.sqrt(np.clip(std, 0, None)) < 0.012).mean())
+    h, w = g.shape
+    small = fr[::max(1, h // 160), ::max(1, w // 160)][:160, :160]
+    q = (small[:, :, 0] // 43) * 36 + (small[:, :, 1] // 43) * 6 + (small[:, :, 2] // 43)
+    seg = _segments(q.astype(np.int32))
+    bins = np.bincount(q.ravel(), minlength=216) / float(q.size)
+    return {"d_edge": edge, "d_entropy": ent, "d_flat": flat, "d_segments": seg, "d_colours": int((bins >= 0.003).sum())}
+
+
+DETAIL_HOW = ("per 2 fps sample at 640 px long side: edge_density = share of pixels with a brightness gradient above "
+              "0.06; gradient_entropy = entropy (bits) of the gradient-strength histogram (32 bins), higher = more "
+              "varied texture; flat_share = share of 16 px tiles with almost no variation (std < 0.012), i.e. empty "
+              "areas; segments = connected regions of one quantised colour (216 colours) of at least 6 cells on a "
+              "160 px grid; colours = quantised colours covering at least 0.3 %% of the frame; moving_share = share of "
+              "8 px tiles that still change after the camera's global shift is removed (secondary motion), median over "
+              "frames")
+
+
 def caption_bands(g):
     """pixel heuristic for burned-in text: rows with many strong, short, alternating horizontal edges.
     Returns a list of (y0, y1) bands as fractions of frame height."""
@@ -533,6 +586,7 @@ def pass2(src, use_ocr):
                    "blur_share": float((le < 0.25 * p90).mean()),
                    "edge": float(le.mean()),
                    "bands": caption_bands(g.astype(np.uint8))}
+            rec.update(detail_of(fr, g))
             if use_ocr and i % ocr_every == 0:
                 rec["ocr"] = group_lines(ocr_words(g.astype(np.uint8), tmpdir, i))
             per.append(rec)
@@ -671,6 +725,23 @@ def measure_audio(src, use_whisper=True):
 
 
 # ------------------------------------------------------------------ one source -> its measurements
+def measure_detail(path, fps=None):
+    """only the detail group (and secondary motion): for adding it to an older measure.json"""
+    src = Source(path, fps)
+    try:
+        per, _, _ = pass2(src, False)
+        d = {"how": DETAIL_HOW.replace("%%", "%")}
+        for key, k in (("edge_density", "d_edge"), ("gradient_entropy", "d_entropy"), ("flat_share", "d_flat"),
+                       ("segments", "d_segments"), ("colours", "d_colours")):
+            d[key] = rnd(pct([p[k] for p in per], 50), 3)
+        if src.kind != "stills":
+            feats, _ = pass1(src)
+            d["moving_share"] = rnd(pct([f["mov"] for f in feats if "mov" in f], 50), 4)
+        return d
+    finally:
+        src.cleanup()
+
+
 def measure(path, fps=None, ocr=True, whisper=True):
     src = Source(path, fps)
     try:
@@ -763,6 +834,11 @@ def _measure(src, ocr, whisper):
                      "warmth": rnd((warm - cool) / (warm + cool + 1e-6)), "coloured_share": rnd(warm + cool),
                      "black_share": agg("black"), "white_share": agg("white"),
                      "centre_minus_border_L": agg("dL_cb"), "centre_minus_border_chroma": agg("dC_cb")}
+    out["detail"] = {"how": DETAIL_HOW.replace("%%", "%"),
+                     "edge_density": agg("d_edge"), "gradient_entropy": agg("d_entropy"), "flat_share": agg("d_flat"),
+                     "segments": agg("d_segments"), "colours": agg("d_colours")}
+    if src.kind != "stills":
+        out["detail"]["moving_share"] = rnd(pct([f["mov"] for f in feats if "mov" in f], 50), 4)
     out["focus"] = {"how": "Laplacian energy in 16 px tiles of each sample. centre_border_sharpness = centre tiles / border "
                            "tiles (above 1 = sharper middle, a depth-of-field hint). blurred_share = tiles under a quarter "
                            "of that frame's 90th-percentile tile. Depends on resolution and compression: compare only "
@@ -965,6 +1041,7 @@ def pool(results):
     for grp, keys in (("colour", ("L_mean", "L_p5", "L_p95", "contrast_L_std", "chroma_mean", "warmth", "coloured_share",
                                   "black_share", "white_share", "centre_minus_border_L", "centre_minus_border_chroma")),
                       ("focus", ("centre_border_sharpness", "blurred_share", "edge_energy")),
+                      ("detail", ("edge_density", "gradient_entropy", "flat_share", "segments", "colours", "moving_share")),
                       ("captions", ("present_share", "y_centre", "height_share", "words_per_card", "changes_per_10s")),
                       ("audio", ("lufs_integrated", "words_per_s", "pause_median_s", "pauses_per_10s", "silent_share",
                                  "onsets_per_10s_guess", "bed_level_db_under_voice"))):

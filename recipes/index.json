@@ -1,0 +1,419 @@
+{
+ "how": "tags are set by eye from each recipe's own output; profiles are measured from that output with study.py (2026-12-08). match.py ranks these against a studied style.",
+ "recipes": [
+  {
+   "name": "heart-film",
+   "kind": "blender",
+   "route": "route 1",
+   "engine": "Blender Cycles + EEVEE",
+   "s_per_frame": 3.7,
+   "looks": "38 s narrated explainer, 18 shots: a library man in a park turns to X-ray glass, then macro organs, fibres, vessel; whip camera, two-word captions, sound mix",
+   "adapt_to": "any body/science explainer with a person and macro sets; full film pipeline (shot table from voice timing, animatic, render loop, captions, audio)",
+   "tags": {
+    "dim": "3d",
+    "chars": "realistic|none",
+    "line": "none",
+    "surface": "render"
+   },
+   "profile": "heart-film/profile.json",
+   "card": "heart-film/CARD.md",
+   "sheet": "heart-film/sheet.jpg"
+  },
+  {
+   "name": "circles-film",
+   "kind": "blender",
+   "route": "route 1",
+   "engine": "Blender Cycles",
+   "s_per_frame": 4.3,
+   "looks": "29 s narrated true story, 12 shots: walkers in a code-built forest and field with mocap walks, glowing path lines, top-down map",
+   "adapt_to": "stories with people walking/acting outdoors; mocap retarget (bake_clips.py), weather value, set dressing with lens exclusions",
+   "tags": {
+    "dim": "3d",
+    "chars": "realistic",
+    "line": "none",
+    "surface": "render"
+   },
+   "profile": "circles-film/profile.json",
+   "card": "circles-film/CARD.md",
+   "sheet": "circles-film/sheet.jpg"
+  },
+  {
+   "name": "human-xray",
+   "kind": "blender",
+   "route": "route 1",
+   "engine": "Blender Cycles",
+   "s_per_frame": 4.2,
+   "looks": "5.5 s single shot: a realistic man puts a hand on his chest, the torso turns to glass and shows a beating heart",
+   "adapt_to": "one-person anatomy reveals, product X-ray cutaways",
+   "tags": {
+    "dim": "3d",
+    "chars": "realistic",
+    "line": "none",
+    "surface": "render"
+   },
+   "profile": "human-xray/profile.json",
+   "card": "human-xray/CARD.md",
+   "sheet": "human-xray/sheet.jpg"
+  },
+  {
+   "name": "inside-body",
+   "kind": "blender",
+   "route": "route 1",
+   "engine": "Blender EEVEE + volume",
+   "s_per_frame": 6.0,
+   "looks": "5.5 s single shot: travelling inside a blood vessel, red cells tumbling, warm glow, shallow focus",
+   "adapt_to": "macro worlds: inside the body, cells, chemistry, micro machines",
+   "tags": {
+    "dim": "3d",
+    "chars": "none",
+    "line": "none",
+    "surface": "render"
+   },
+   "profile": "inside-body/profile.json",
+   "card": "inside-body/CARD.md",
+   "sheet": "inside-body/sheet.jpg"
+  },
+  {
+   "name": "sticker-folk",
+   "kind": "blender",
+   "route": "route 2",
+   "engine": "Blender Cycles",
+   "s_per_frame": 5.2,
+   "looks": "5.7 s single shot: a sticker-head villager hauls a bucket at a stone well at golden hour in a dense, warm, lit set",
+   "adapt_to": "true stories with simple people in rich lit 3D worlds",
+   "tags": {
+    "dim": "3d",
+    "chars": "sticker",
+    "line": "none",
+    "surface": "render"
+   },
+   "profile": "sticker-folk/profile.json",
+   "card": "sticker-folk/CARD.md",
+   "sheet": "sticker-folk/sheet.jpg"
+  },
+  {
+   "name": "doodle-history",
+   "kind": "blender",
+   "route": "route 3",
+   "engine": "Blender EEVEE + Pillow painting",
+   "s_per_frame": 1.1,
+   "looks": "5.7 s single shot: inked cut-out general on a horse leads a march over painted multiplane landscapes, an arrow lands",
+   "adapt_to": "history and cartoon cut-out styles over painted backgrounds",
+   "tags": {
+    "dim": "2d",
+    "chars": "drawn",
+    "line": "ink",
+    "surface": "painted"
+   },
+   "profile": "doodle-history/profile.json",
+   "card": "doodle-history/CARD.md",
+   "sheet": "doodle-history/sheet.jpg"
+  },
+  {
+   "name": "toonshorts-ascii",
+   "kind": "toonshorts",
+   "route": "route 5",
+   "engine": "toonshorts: canvas 2D (system monospace font)",
+   "s_per_frame": 0.65,
+   "looks": "The whole picture made of coloured monospace characters on a dark terminal",
+   "adapt_to": "Tech and AI topics, coder humour, retro computing",
+   "tags": {
+    "dim": "2d",
+    "chars": "simple",
+    "line": "none",
+    "surface": "text|pixel"
+   },
+   "profile": "toonshorts/ascii.profile.json",
+   "card": "toonshorts/ascii.md",
+   "start": "scripts/toonshorts.sh new ascii <project>"
+  },
+  {
+   "name": "toonshorts-bricks",
+   "kind": "toonshorts",
+   "route": "route 5",
+   "engine": "toonshorts: three.js",
+   "s_per_frame": 0.79,
+   "looks": "Generic glossy toy bricks with studs, stop-motion on 2s, tabletop focus",
+   "adapt_to": "Build / break / rebuild gags, small creatures, vehicles, \"wrong assembly\" jokes",
+   "tags": {
+    "dim": "3d",
+    "chars": "simple",
+    "line": "none",
+    "surface": "render"
+   },
+   "profile": "toonshorts/bricks.profile.json",
+   "card": "toonshorts/bricks.md",
+   "start": "scripts/toonshorts.sh new bricks <project>"
+  },
+  {
+   "name": "toonshorts-cel",
+   "kind": "toonshorts",
+   "route": "route 5",
+   "engine": "toonshorts: canvas 2D (jointed rig)",
+   "s_per_frame": 0.26,
+   "looks": "Clean ink outlines, flat fills with one hard shadow, big eyes, golden-hour clouds",
+   "adapt_to": "Character moments, slice of life, reactions, school and city stories",
+   "tags": {
+    "dim": "2d",
+    "chars": "drawn",
+    "line": "ink",
+    "surface": "vector"
+   },
+   "profile": "toonshorts/cel.profile.json",
+   "card": "toonshorts/cel.md",
+   "start": "scripts/toonshorts.sh new cel <project>"
+  },
+  {
+   "name": "toonshorts-clay",
+   "kind": "toonshorts",
+   "route": "route 5",
+   "engine": "toonshorts: ray-march shader (in three.js)",
+   "s_per_frame": 1.94,
+   "looks": "Soft modelling-clay blobs with fingerprints on a tabletop, shallow focus",
+   "adapt_to": "Transformation gags, cute animals, food, \"a giant hand fixes it\"",
+   "tags": {
+    "dim": "3d",
+    "chars": "simple",
+    "line": "none",
+    "surface": "clay"
+   },
+   "profile": "toonshorts/clay.profile.json",
+   "card": "toonshorts/clay.md",
+   "start": "scripts/toonshorts.sh new clay <project>"
+  },
+  {
+   "name": "toonshorts-collage",
+   "kind": "toonshorts",
+   "route": "route 5",
+   "engine": "toonshorts: canvas 2D",
+   "s_per_frame": 0.7,
+   "looks": "Torn paper, halftone photo dots, newsprint, tape and stamps, 10 fps",
+   "adapt_to": "Punchy explainers, lists, history and news-style stories, travel",
+   "tags": {
+    "dim": "2d",
+    "chars": "simple",
+    "line": "none",
+    "surface": "paper"
+   },
+   "profile": "toonshorts/collage.profile.json",
+   "card": "toonshorts/collage.md",
+   "start": "scripts/toonshorts.sh new collage <project>"
+  },
+  {
+   "name": "toonshorts-ink",
+   "kind": "toonshorts",
+   "route": "route 5",
+   "engine": "toonshorts: canvas 2D",
+   "s_per_frame": 0.53,
+   "looks": "Wobbly dip-pen lines, muted flat colours, caricatures on 12 fps, aged film",
+   "adapt_to": "Slapstick, grumpy characters, animals, park and street gags, nostalgia",
+   "tags": {
+    "dim": "2d",
+    "chars": "drawn",
+    "line": "ink",
+    "surface": "painted"
+   },
+   "profile": "toonshorts/ink.profile.json",
+   "card": "toonshorts/ink.md",
+   "start": "scripts/toonshorts.sh new ink <project>"
+  },
+  {
+   "name": "toonshorts-lofi",
+   "kind": "toonshorts",
+   "route": "route 5",
+   "engine": "toonshorts: canvas 2D",
+   "s_per_frame": 0.99,
+   "looks": "90s anime night city, big moon, lit windows, rain, VHS grain",
+   "adapt_to": "Late-night mood pieces, music loops, rain, cats, wistful small stories",
+   "tags": {
+    "dim": "2d",
+    "chars": "drawn",
+    "line": "ink",
+    "surface": "painted"
+   },
+   "profile": "toonshorts/lofi.profile.json",
+   "card": "toonshorts/lofi.md",
+   "start": "scripts/toonshorts.sh new lofi <project>"
+  },
+  {
+   "name": "toonshorts-minitown",
+   "kind": "toonshorts",
+   "route": "route 5",
+   "engine": "toonshorts: three.js",
+   "s_per_frame": 1.18,
+   "looks": "Toy 3D hill town from above, strong tilt-shift blur, many tiny moving things",
+   "adapt_to": "Giant meets tiny world, city life, traffic, explainers about places and systems",
+   "tags": {
+    "dim": "3d",
+    "chars": "simple",
+    "line": "none",
+    "surface": "render"
+   },
+   "profile": "toonshorts/minitown.profile.json",
+   "card": "toonshorts/minitown.md",
+   "start": "scripts/toonshorts.sh new minitown <project>"
+  },
+  {
+   "name": "toonshorts-oilpaint",
+   "kind": "toonshorts",
+   "route": "route 5",
+   "engine": "toonshorts: raw WebGL2",
+   "s_per_frame": 0.66,
+   "looks": "Thick brush strokes with bristles and lit paint ridges on canvas weave",
+   "adapt_to": "Transformations (grey to colour, dead to alive), calm nature moments",
+   "tags": {
+    "dim": "2d",
+    "chars": "none",
+    "line": "none",
+    "surface": "painted"
+   },
+   "profile": "toonshorts/oilpaint.profile.json",
+   "card": "toonshorts/oilpaint.md",
+   "start": "scripts/toonshorts.sh new oilpaint <project>"
+  },
+  {
+   "name": "toonshorts-papercut",
+   "kind": "toonshorts",
+   "route": "route 5",
+   "engine": "toonshorts: three.js",
+   "s_per_frame": 0.56,
+   "looks": "Layered craft paper with real soft shadows between layers",
+   "adapt_to": "Folk tales, street and market life, gentle magic, storybook explainers",
+   "tags": {
+    "dim": "2d",
+    "chars": "simple",
+    "line": "none",
+    "surface": "paper"
+   },
+   "profile": "toonshorts/papercut.profile.json",
+   "card": "toonshorts/papercut.md",
+   "start": "scripts/toonshorts.sh new papercut <project>"
+  },
+  {
+   "name": "toonshorts-pencil",
+   "kind": "toonshorts",
+   "route": "route 5",
+   "engine": "toonshorts: canvas 2D",
+   "s_per_frame": 0.7,
+   "looks": "Boiling graphite lines and hatching on a sketchbook page, plus one smooth \"real\" object",
+   "adapt_to": "Quiet clever stories where the drawing knows it is a drawing",
+   "tags": {
+    "dim": "2d",
+    "chars": "drawn",
+    "line": "ink",
+    "surface": "pencil"
+   },
+   "profile": "toonshorts/pencil.profile.json",
+   "card": "toonshorts/pencil.md",
+   "start": "scripts/toonshorts.sh new pencil <project>"
+  },
+  {
+   "name": "toonshorts-popart",
+   "kind": "toonshorts",
+   "route": "route 5",
+   "engine": "toonshorts: canvas 2D",
+   "s_per_frame": 0.9,
+   "looks": "Loud flat colours, thick black outlines, halftone dots, comic panels and starbursts",
+   "adapt_to": "Loud gags with one big moment, street life, reaction faces",
+   "tags": {
+    "dim": "2d",
+    "chars": "drawn",
+    "line": "ink",
+    "surface": "print"
+   },
+   "profile": "toonshorts/popart.profile.json",
+   "card": "toonshorts/popart.md",
+   "start": "scripts/toonshorts.sh new popart <project>"
+  },
+  {
+   "name": "toonshorts-roundfolk",
+   "kind": "toonshorts",
+   "route": "route 5",
+   "engine": "toonshorts: three.js (toon + ink outlines)",
+   "s_per_frame": 0.35,
+   "looks": "Simple people with flat white sticker heads and dot eyes in a sunlit 3D world with soft ground shadows and focus blur",
+   "adapt_to": "True stories, history and odd-but-real facts with people, small comedies with a boss, a problem and a pay-off",
+   "tags": {
+    "dim": "3d",
+    "chars": "sticker",
+    "line": "ink",
+    "surface": "render"
+   },
+   "profile": null,
+   "card": "toonshorts/roundfolk.md",
+   "start": "scripts/toonshorts.sh new roundfolk <project>"
+  },
+  {
+   "name": "toonshorts-stick",
+   "kind": "toonshorts",
+   "route": "route 5",
+   "engine": "toonshorts: canvas 2D",
+   "s_per_frame": 0.22,
+   "looks": "Clean black stick person, off-white flat room, one accent colour",
+   "adapt_to": "Explainers, how-to and why, everyday office or home gags",
+   "tags": {
+    "dim": "2d",
+    "chars": "simple",
+    "line": "ink",
+    "surface": "vector"
+   },
+   "profile": "toonshorts/stick.profile.json",
+   "card": "toonshorts/stick.md",
+   "start": "scripts/toonshorts.sh new stick <project>"
+  },
+  {
+   "name": "toonshorts-type",
+   "kind": "toonshorts",
+   "route": "route 5",
+   "engine": "toonshorts: canvas 2D (system font)",
+   "s_per_frame": 0.17,
+   "looks": "Huge bold words slam in on the beat, split, stretch and get shoved",
+   "adapt_to": "Hooks, lists, quotes, punchlines, intros",
+   "tags": {
+    "dim": "2d",
+    "chars": "none",
+    "line": "none",
+    "surface": "text"
+   },
+   "profile": "toonshorts/type.profile.json",
+   "card": "toonshorts/type.md",
+   "start": "scripts/toonshorts.sh new type <project>"
+  },
+  {
+   "name": "toonshorts-watercolour",
+   "kind": "toonshorts",
+   "route": "route 5",
+   "engine": "toonshorts: canvas 2D",
+   "s_per_frame": 0.66,
+   "looks": "Soft bleeding washes, pooled pigment edges, granulation, loose ink lines",
+   "adapt_to": "Calm, emotional, nature, poems, memories, \"colour returns\" reveals",
+   "tags": {
+    "dim": "2d",
+    "chars": "drawn",
+    "line": "ink",
+    "surface": "painted"
+   },
+   "profile": "toonshorts/watercolour.profile.json",
+   "card": "toonshorts/watercolour.md",
+   "start": "scripts/toonshorts.sh new watercolour <project>"
+  },
+  {
+   "name": "toonshorts-xray",
+   "kind": "toonshorts",
+   "route": "route 5",
+   "engine": "toonshorts: canvas 2D (additive + blur bloom)",
+   "s_per_frame": 1.0,
+   "looks": "Glowing see-through outlines on near-black, moving gears inside, scan bar, bloom",
+   "adapt_to": "\"What is really inside\", hidden machines, how things work",
+   "tags": {
+    "dim": "2d",
+    "chars": "none",
+    "line": "none",
+    "surface": "vector"
+   },
+   "profile": "toonshorts/xray.profile.json",
+   "card": "toonshorts/xray.md",
+   "start": "scripts/toonshorts.sh new xray <project>"
+  }
+ ]
+}

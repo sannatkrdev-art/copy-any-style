@@ -1,6 +1,6 @@
 """profile_spec.py: which measured numbers become targets, how wide each target is, how study.py drafts
 profile.json and how check.py scores a film against it. One table, so study and check never disagree."""
-import datetime, math
+import datetime, json, math
 
 SCHEMA = "copy-any-style-profile/1"
 
@@ -34,6 +34,11 @@ TARGETS = [
     ("colour.black_share", "near-black share", "", ("abs", 0.08)),
     ("colour.white_share", "near-white share", "", ("abs", 0.08)),
     ("colour.centre_minus_border_L", "centre brighter than border", "", ("abs", 6.0)),
+    ("detail.gradient_entropy", "texture richness (gradient entropy)", "bits", ("rel", 0.2, 0.25)),
+    ("detail.segments", "colour regions per frame", "", ("rel", 0.3, 40)),
+    ("detail.flat_share", "empty flat area share", "", ("abs", 0.12)),
+    ("detail.edge_density", "edge density", "", ("rel", 0.35, 0.015)),
+    ("detail.moving_share", "secondary motion (moving area besides the camera)", "", ("rel", 0.6, 0.02)),
     ("focus.centre_border_sharpness", "sharp centre vs border (depth of field)", "x", ("rel", 0.4, 0.3)),
     ("focus.blurred_share", "blurred area share", "", ("abs", 0.12)),
     ("captions.present_share", "frames with captions", "", ("abs", 0.2)),
@@ -46,7 +51,27 @@ TARGETS = [
     ("audio.pause_median_s", "pause length (median)", "s", ("abs", 0.12)),
     ("audio.silent_share", "silent share", "", ("abs", 0.1)),
 ]
-GROUP_NAMES = {"format": "format", "pacing": "pacing and cuts", "camera": "camera", "motion_energy": "motion",
+# gate rows: a film that misses one of these is NOT DONE. direction: "min" = only too little fails, "max" = only too
+# much fails, "both" = either side. Calibrated 2026-12-08 on six good films vs three rejected first-pass films
+# (references/measurements.md, "Detail and pace gates").
+GATES = {
+    "detail.gradient_entropy": ("min", "add texture and set dressing: props, surface detail, background layers"),
+    "detail.segments": ("min", "add more distinct things to the frame: props, background layers, foreground objects"),
+    "detail.flat_share": ("max", "fill empty areas: ground clutter, background layers, foreground blur objects, gradients"),
+    "detail.moving_share": ("min", "add secondary motion: particles, background characters, moving props, cloth, wind"),
+    "pacing.shot_median_s": ("both", "cut shots to the profile's lengths (more shots, never longer ones)"),
+    "pacing.cuts_per_10s": ("both", "change the number of shots to the profile's rate"),
+    "camera.speed_median": ("both", "give every shot a designed move at the profile's speed"),
+}
+# quality floors used when a profile has no measured detail target (profiles studied before the detail metric
+# existed, or a reference you could not keep). From the calibration: six good films scored entropy 1.37-2.85,
+# segments 274-473, flat share 0.01-0.43; the rejected first-pass films 0.44-1.38, 75-269, 0.40-0.71.
+FLOORS = {
+    "detail.gradient_entropy": (1.3, 0.1, "texture richness floor (our good films)"),
+    "detail.segments": (270.0, 20.0, "colour regions floor (our good films)"),
+    "detail.flat_share": (0.43, 0.04, "empty area ceiling (our good films)"),
+}
+GROUP_NAMES = {"detail": "detail", "format": "format", "pacing": "pacing and cuts", "camera": "camera", "motion_energy": "motion",
                "colour": "colour and light", "focus": "focus", "captions": "captions", "audio": "sound and voice"}
 
 
@@ -97,6 +122,8 @@ def draft_profile(name, pooled, results, methods):
         "exposure": {"L_mean": col.get("L_mean"), "L_p5": col.get("L_p5"), "L_p95": col.get("L_p95"),
                      "contrast_L_std": col.get("contrast_L_std"), "chroma_mean": col.get("chroma_mean"), "warmth": col.get("warmth")},
         "focus": {"centre_border_sharpness": fo.get("centre_border_sharpness"), "blurred_share": fo.get("blurred_share")},
+        "detail": {k: (pooled.get("detail") or {}).get(k) for k in ("gradient_entropy", "segments", "flat_share",
+                                                                   "edge_density", "moving_share")},
         "captions": {"present": (cap.get("present_share") or 0) > 0.3, "y_centre": cap.get("y_centre"),
                      "height_share": cap.get("height_share"), "words_per_card": cap.get("words_per_card"),
                      "changes_per_10s": cap.get("changes_per_10s"),
@@ -132,9 +159,14 @@ def palette_distance(target, got):
     return 0.5 * (one(target, got) + one(got, target))
 
 
-def compare(profile, meas):
-    """-> list of rows (group, key, label, target, got, tol, distance, verdict)"""
+def compare(profile, meas, floors=True):
+    """-> list of rows (group, key, label, target, got, tol, distance, verdict). floors=True adds the detail floors
+    for traits the profile has no measured target for (check.py); match.py compares measured traits only."""
     rows = []
+    profile = json.loads(json.dumps(profile))
+    for key, (v, tol, label) in (FLOORS.items() if floors else []):
+        if key not in profile.setdefault("targets", {}):
+            profile["targets"][key] = {"value": v, "tol": tol, "label": label + ", no reference value"}
     for key, label, unit, rule in TARGETS:
         t = profile.get("targets", {}).get(key)
         if not t:
@@ -150,7 +182,14 @@ def compare(profile, meas):
         else:
             d_abs = abs(g - t["value"]); tv, gv = t["value"], g
         d = d_abs / (t["tol"] or 1e-9)
+        gate = GATES.get(key)
+        if gate and key != "colour.palette":
+            side = "low" if g < t["value"] else "high"
+            if (gate[0] == "min" and side == "high") or (gate[0] == "max" and side == "low"):
+                d = 0.0                      # richer / emptier on the harmless side: no penalty
         verdict = "pass" if d <= 1.0 else ("near" if d <= 2.0 else "miss")
+        if gate and d > 1.0:
+            verdict = "GATE MISS"
         if key == "colour.palette":
             tv = "%s" % tv; gv = "%s (dE %.1f)" % (gv, d_abs)
         rows.append((grp, key, t.get("label", label), tv, gv, t["tol"], round(d, 2), verdict))

@@ -33,6 +33,7 @@ def main():
     prof = json.load(open(a.profile))
     if a.measure:
         meas = json.load(open(a.measure))
+        meas = meas.get("measure", meas)          # a .check.json holds the measurements under "measure"
     else:
         meas = M.measure(a.film, ocr=not a.no_ocr, whisper=not a.no_whisper)
     rows = PS.compare(prof, meas)
@@ -61,15 +62,24 @@ def main():
         if grp != cur:
             w("| **%s** | | | | | |" % PS.GROUP_NAMES.get(grp, grp)); cur = grp
         w("| %s | %s | %s | %s | %s | %s |" % (label, fmt(tv), fmt(gv), fmt(tol), fmt(d), verdict))
-    scored = [r for r in rows if r[7] in ("pass", "near", "miss")]
+    scored = [r for r in rows if r[7] in ("pass", "near", "miss", "GATE MISS")]
+    gates = [r for r in rows if r[1] in PS.GATES]
+    gate_miss = [r for r in gates if r[7] == "GATE MISS"]
     n_pass = sum(1 for r in scored if r[7] == "pass"); n_near = sum(1 for r in scored if r[7] == "near")
-    n_miss = sum(1 for r in scored if r[7] == "miss")
+    n_miss = sum(1 for r in scored if r[7] in ("miss", "GATE MISS"))
     groups = {}
     for r in scored:
         groups.setdefault(r[0], []).append(r[6])
     gscore = {g: sum(min(v, 3.0) for v in vs) / len(vs) for g, vs in groups.items()}
     w("")
     w("## Summary")
+    w("")
+    w("**Gates (detail and pace): %s.**" % ("NOT DONE: %d of %d gates missed" % (len(gate_miss), len(gates)) if gate_miss
+                                          else "all %d passed" % len(gates) if gates else "no gate targets in this profile"))
+    for r in gate_miss:
+        w("- NOT DONE: %s is %s, target %s (tolerance %s). Fix: %s." % (r[2], fmt(r[4]), fmt(r[3]), fmt(r[5]), PS.GATES[r[1]][1]))
+    if gate_miss:
+        w("A film with a missed gate is not finished. Fix it and check again; do not stop because the rest is craft.")
     w("")
     w("%d traits compared: %d pass, %d near, %d miss." % (len(scored), n_pass, n_near, n_miss))
     if gscore:
@@ -107,7 +117,8 @@ def main():
     with open(base + ".check.json", "w") as fh:
         json.dump({"profile": prof.get("name"), "rows": [dict(zip(("group", "key", "label", "target", "got", "tol", "distance",
                                                                   "verdict"), r)) for r in rows],
-                   "pass": n_pass, "near": n_near, "miss": n_miss, "notes": notes, "measure": meas}, fh, indent=1)
+                   "pass": n_pass, "near": n_near, "miss": n_miss, "gates_missed": [r[1] for r in gate_miss],
+                   "done": not gate_miss, "notes": notes, "measure": meas}, fh, indent=1)
     print("\nreport -> %s.check.md (and .check.json with the full measurements)" % base, file=sys.stderr)
 
 
